@@ -444,6 +444,7 @@ func (lc *LiveChat) Send(message models.OutboundMessage) error {
 			TextContent:      message.TextContent,
 			ContentType:      message.ContentType,
 			Meta:             message.Meta,
+			IsSystem:         sender.IsSystemUser(),
 			Author: models.MessageAuthor{
 				ID:                 message.SenderID,
 				FirstName:          sender.FirstName,

@@ -463,6 +463,9 @@ func getTmplFuncs(consts *constants, i18n *i18n.I18n, fs stuffbin.FileSystem) te
 		"RootURL": func() string {
 			return consts.AppBaseURL
 		},
+		"SourceURL": func() string {
+			return sourceURL
+		},
 		"FaviconURL": func() string {
 			return consts.FaviconURL
 		},

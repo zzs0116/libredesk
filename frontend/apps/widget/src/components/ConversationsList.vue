@@ -29,10 +29,10 @@
           <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between mb-0.5">
               <span class="min-w-0 truncate text-sm font-medium text-foreground">{{
-                getSenderLabel(conversation.last_message.author)
+                messageAuthorName(conversation.last_message, t)
               }}</span>
               <span class="text-xs text-muted-foreground flex-shrink-0 ml-2">{{
-                getRelativeTime(new Date(conversation.last_message.created_at))
+                getRelativeTime(conversation.last_message.created_at)
               }}</span>
             </div>
             <div class="flex items-center gap-2">
@@ -55,16 +55,17 @@ import { MessageCircleDashed, ChevronRight } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { useChatStore } from '@widget/store/chat.js'
 import { useWidgetStore } from '@widget/store/widget.js'
-import { getRelativeTime } from '@shared-ui/utils/datetime.js'
+import { useRelativeTime } from '@widget/composables/useRelativeTime.js'
 import { Avatar, AvatarFallback, AvatarImage } from '@shared-ui/components/ui/avatar'
 import { Button } from '@shared-ui/components/ui/button'
 import { Spinner } from '@shared-ui/components/ui/spinner'
 import UnreadCountBadge from './UnreadCountBadge.vue'
-import { lastMessagePreview } from '@widget/utils/messagePreview.js'
+import { lastMessagePreview, messageAuthorName } from '@widget/utils/messagePreview.js'
 
 const chatStore = useChatStore()
 const widgetStore = useWidgetStore()
 const { t } = useI18n()
+const getRelativeTime = useRelativeTime()
 
 function isUserMessage(author) {
   return author?.type === 'contact' || author?.type === 'visitor'
@@ -72,14 +73,6 @@ function isUserMessage(author) {
 
 function getInitial(name) {
   return name?.charAt(0)?.toUpperCase() || '?'
-}
-
-function getSenderLabel(author) {
-  if (!author) return ''
-  if (isUserMessage(author)) {
-    return t('globals.terms.you')
-  }
-  return author.first_name || ''
 }
 
 function getAvatarUrl(conversation) {
@@ -103,7 +96,7 @@ function getAvatarFallback(conversation) {
     }
     return getInitial(widgetStore.config.brand_name)
   }
-  return getInitial(author?.first_name)
+  return getInitial(messageAuthorName(conversation.last_message, t))
 }
 
 async function openConversation(conversationUUID) {

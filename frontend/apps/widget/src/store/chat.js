@@ -55,6 +55,8 @@ export const useChatStore = defineStore('chat', () => {
       content: message.text_content !== '' ? message.text_content : message.content,
       created_at: message.created_at,
       status: message.status,
+      is_csat: message.meta?.is_csat,
+      is_system: message.is_system,
       author: {
         id: message.author.id,
         first_name: message.author.first_name || '',

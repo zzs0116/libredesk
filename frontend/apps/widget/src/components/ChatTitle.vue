@@ -30,9 +30,8 @@
           ></span>
           {{ chatTitle.availability_status === 'online' ? $t('globals.terms.online') : $t('globals.terms.away') }}
         </span>
-        <span v-else-if="chatStore.currentConversation?.assignee?.active_at">
-          {{ $t('globals.terms.active') }}
-          {{ getRelativeTime(chatStore.currentConversation?.assignee?.active_at).toLowerCase() }}
+        <span v-else-if="lastActiveTime">
+          {{ t('widget.lastActiveAt', { time: lastActiveTime }) }}
         </span>
       </p>
     </div>
@@ -44,7 +43,7 @@ import { useChatStore } from '@widget/store/chat.js'
 import { useWidgetStore } from '@widget/store/widget.js'
 import { computed } from 'vue'
 import { Avatar, AvatarFallback, AvatarImage } from '@shared-ui/components/ui/avatar'
-import { getRelativeTime } from '@shared-ui/utils/datetime.js'
+import { useRelativeTime } from '@widget/composables/useRelativeTime.js'
 import { useBusinessHours } from '@widget/composables/useBusinessHours.js'
 import { useI18n } from 'vue-i18n'
 
@@ -52,6 +51,10 @@ const chatStore = useChatStore()
 const widgetStore = useWidgetStore()
 const { resolveBusinessHours, getBusinessHoursStatus } = useBusinessHours()
 const { t } = useI18n()
+const getRelativeTime = useRelativeTime()
+const lastActiveTime = computed(() =>
+  getRelativeTime(chatStore.currentConversation?.assignee?.active_at)
+)
 
 const isAgentOnline = (status) => status === 'online' || status === 'away'
 

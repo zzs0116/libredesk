@@ -6,6 +6,17 @@ libredesk
 libredesk.exe
 uploads
 .env
+.env.*
+!.env.example
+.railway/
+*.log
+*.dump
+*.dump.sql
+*.backup
+*.backup.sql
+*.sql.gz
+backups/
+test-results/
 dist/
 .vscode/
 static/widget.min.js

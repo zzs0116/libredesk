@@ -77,6 +77,7 @@ var (
 	// Injected at build time.
 	buildString   string
 	versionString string
+	sourceURL     string
 
 	// assetVersion is hashed from buildString so public cache-bust URLs don't leak the version.
 	assetVersion = func() string {

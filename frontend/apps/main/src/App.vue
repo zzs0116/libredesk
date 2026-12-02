@@ -60,6 +60,7 @@
 
           <!-- Main content -->
           <RouterView class="min-h-0 flex-1" />
+          <SourceCodeLink class="self-end px-3 py-1" />
         </div>
         <ViewForm v-model:openDialog="openCreateViewForm" v-model:view="view" />
       </Sidebar>
@@ -131,6 +132,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@shared-ui/components/u
 import SidebarNavUser from '@main/components/sidebar/SidebarNavUser.vue'
 import NotificationBell from '@main/components/sidebar/NotificationBell.vue'
 import PrimaryNavItems from '@main/components/sidebar/PrimaryNavItems.vue'
+import SourceCodeLink from '@shared-ui/components/SourceCodeLink.vue'
 import { useIsMobile } from '@shared-ui/composables'
 import api from '@main/api'
 import { usePushNotifications } from '@/composables/usePushNotifications'

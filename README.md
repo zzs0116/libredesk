@@ -21,6 +21,24 @@
 
 Visit [libredesk.io](https://libredesk.io) for more info. Check out the [**live demo**](https://demo.libredesk.io/).
 
+## OKAI fork
+
+OKAI modified this fork on 2026-12-02 to localize visitor chat ratings, notifications,
+system sender labels, and relative times. The fork is licensed under the
+[GNU Affero General Public License v3.0](./LICENSE).
+
+The initial customization branch is `okai/customizations`, based on upstream
+`v2.9.2` (`dcd62c9c`). Use `origin` for the fork and `upstream` for the original
+repository. To upgrade, run `git fetch upstream --tags`, merge the chosen release
+tag on an upgrade branch, then review migration notes and test before merging.
+
+Use a dedicated PostgreSQL and Redis with synthetic data for local tests.
+Run `make test` and `make` using the versions specified in the CI workflows.
+Build the release image with the existing Dockerfile and identify its source
+revision and image digest. Before a network deployment, make the deployed
+revision's Corresponding Source prominently available to its users as required
+by Section 13 of the license.
+
 ## Features
 
 ### Inbox and channels

@@ -127,7 +127,7 @@
               class="text-[10px] text-muted-foreground mt-1 flex items-center gap-2"
             >
               <span v-if="message.author.type === 'agent'">
-                {{ message.author.first_name }} {{ message.author.last_name }}
+                {{ messageAuthorName(message, t, { fullName: true }) }}
                 •
                 {{ getMessageTime(message.created_at) }}
               </span>
@@ -197,6 +197,7 @@ import { TypingIndicator } from '@shared-ui/components/TypingIndicator'
 import { Spinner } from '@shared-ui/components/ui/spinner'
 import { containsQuoteMarkers } from '@shared-ui/utils/quotedContent.js'
 import { useStickyScroll } from '@shared-ui/composables'
+import { messageAuthorName } from '@widget/utils/messagePreview.js'
 
 const extendedCssProperties = [...allowedCssProperties, 'transform', 'transform-origin']
 
@@ -269,9 +270,7 @@ const pendingHandoffMessageUUID = computed(() => {
   return lastMessage?.meta?.handoff_form_pending ? lastMessage.uuid : ''
 })
 
-const getMessageTime = (timestamp) => {
-  return useRelativeTime(new Date(timestamp)).value
-}
+const getMessageTime = useRelativeTime()
 
 const isQuotedTextVisible = (messageUuid) => {
   return quotedTextState.value[messageUuid] || false

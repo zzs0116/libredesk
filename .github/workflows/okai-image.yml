@@ -1,0 +1,58 @@
+name: OKAI release image
+
+on:
+  push:
+    tags: ['okai-v*-r*']
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+
+      - name: Build the release binary
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+        run: |
+          version=${GITHUB_REF_NAME#okai-}
+          source_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$(git rev-parse HEAD)"
+          LIBREDESK_SOURCE_URL="$source_url" VITE_LIBREDESK_SOURCE_URL="$source_url" \
+            make build LIBREDESK_VERSION="${version%-r*}"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish the Linux image
+        run: |
+          repo=${GITHUB_REPOSITORY,,}
+          image="ghcr.io/$repo:$GITHUB_REF_NAME"
+          docker buildx build --platform linux/amd64 --push --tag "$image" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
+            --label "org.opencontainers.image.version=$GITHUB_REF_NAME" \
+            --label "org.opencontainers.image.licenses=AGPL-3.0" \
+            --metadata-file "$RUNNER_TEMP/okai-image.json" .
+          digest=$(jq -er '."containerimage.digest"' "$RUNNER_TEMP/okai-image.json")
+          printf 'Image for deployment: `ghcr.io/%s@%s`\n' "$repo" "$digest" >> "$GITHUB_STEP_SUMMARY"

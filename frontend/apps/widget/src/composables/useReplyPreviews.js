@@ -4,6 +4,7 @@ import { useWidgetStore } from '@widget/store/widget.js'
 import { useChatStore } from '@widget/store/chat.js'
 import { useUserStore } from '@widget/store/user.js'
 import { getTextFromHTML } from '@shared-ui/utils/string.js'
+import { isRatingPrompt, messageAuthorName } from '@widget/utils/messagePreview.js'
 
 const parentOrigin = () => new URLSearchParams(window.location.search).get('parent_origin')
 
@@ -35,13 +36,12 @@ export function useReplyPreviews() {
           return {
             conversation: conversation.uuid,
             key: message.uuid || `${conversation.uuid}:${message.created_at}`,
-            name:
-              [author.first_name, author.last_name].filter(Boolean).join(' ') ||
-              widget.config.brand_name,
+            name: messageAuthorName(message, t, { fullName: true }) || widget.config.brand_name,
             avatar: author.avatar_url || '',
-            text:
-              getTextFromHTML(message.text_content || message.content || '').slice(0, 240) ||
-              t('globals.terms.attachment'),
+            text: isRatingPrompt(message)
+              ? t('globals.messages.pleaseRateConversation')
+              : getTextFromHTML(message.text_content || message.content || '').slice(0, 240) ||
+                t('globals.terms.attachment'),
             image:
               message.attachments?.find((attachment) =>
                 attachment.content_type?.startsWith('image/')

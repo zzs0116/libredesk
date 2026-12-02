@@ -110,13 +110,13 @@ const csatUuid = computed(() => csatMeta.value.csat_uuid || '')
 
 const { t } = useI18n()
 
-const ratings = [
+const ratings = computed(() => [
   { value: 1, emoji: '😢', text: t('globals.terms.poor') },
   { value: 2, emoji: '😕', text: t('globals.terms.fair') },
   { value: 3, emoji: '😊', text: t('globals.terms.good') },
   { value: 4, emoji: '😃', text: t('globals.terms.great') },
   { value: 5, emoji: '🤩', text: t('globals.terms.excellent') }
-]
+])
 
 const submitRating = async () => {
   if ((!selectedRating.value && !feedback.value.trim()) || !csatUuid.value) return
@@ -138,12 +138,12 @@ const submitRating = async () => {
 }
 
 const getRatingEmoji = (rating) => {
-  const ratingObj = ratings.find((r) => r.value === rating)
+  const ratingObj = ratings.value.find((r) => r.value === rating)
   return ratingObj ? ratingObj.emoji : ''
 }
 
 const getRatingText = (rating) => {
-  const ratingObj = ratings.find((r) => r.value === rating)
+  const ratingObj = ratings.value.find((r) => r.value === rating)
   return ratingObj ? ratingObj.text : ''
 }
 </script>

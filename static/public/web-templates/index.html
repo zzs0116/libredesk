@@ -27,10 +27,15 @@
 		</header>
 {{ end }}
 
+{{ define "source-link" }}
+	{{ with SourceURL }}<a target="_blank" rel="noreferrer" href="{{ . }}">{{ if $ }}{{ $.T "globals.terms.sourceCode" }}{{ else }}{{ L.T "globals.terms.sourceCode" }}{{ end }}</a>{{ end }}
+{{ end }}
+
 {{ define "footer" }}
 	</div>
 	<footer class="container">
 		Powered by <a target="_blank" rel="noreferrer" href="https://libredesk.io/">libredesk</a>
+		{{ template "source-link" }}
 	</footer>
 </body>
 </html>

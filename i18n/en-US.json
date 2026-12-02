@@ -1317,6 +1317,7 @@
   "globals.terms.snoozedUntil": "Snoozed until",
   "globals.terms.solid": "Solid",
   "globals.terms.someone": "Someone",
+  "globals.terms.sourceCode": "Source code",
   "globals.terms.sso": "SSO | SSOs",
   "globals.terms.status": "Status | Statuses",
   "globals.terms.subject": "Subject | Subjects",
@@ -1825,6 +1826,7 @@
   "widget.helpPlacement": "Where help appears",
   "widget.invitationExpired": "This invitation is no longer available. Start a new chat to contact us.",
   "widget.ipBlocked": "Access denied",
+  "widget.lastActiveAt": "Active {time}",
   "widget.newCampaign": "New proactive message",
   "widget.noArticles": "No published articles yet.",
   "widget.prechatForm.continueToHuman": "Continue to a human",
@@ -1832,5 +1834,6 @@
   "widget.replyTeam": "Route replies to team",
   "widget.searchArticles": "Search for help",
   "widget.showHelpTab": "Show Help tab",
+  "widget.systemSender": "System",
   "widget.urlPatternsHint": "One URL or path per line. Use * to match any characters. Empty includes match every page."
 }

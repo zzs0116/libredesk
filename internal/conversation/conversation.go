@@ -572,12 +572,7 @@ func (c *Manager) GetContactUnreadPreviewMessages(contactID, inboxID, limit int)
 	for _, message := range messages {
 		c.SignAvatarURL(&message.Author.AvatarURL)
 		c.SignAttachmentURLs(message.Attachments)
-		author := message.Author
-		if sender := proactiveSender(message.Meta); sender != "" {
-			author.FirstName = sender
-			author.LastName = ""
-		}
-		author.Email = null.String{}
+		author, isSystem := widgetMessageAuthor(message)
 		previews = append(previews, models.ChatMessage{
 			ID:               message.ID,
 			UUID:             message.UUID,
@@ -588,11 +583,26 @@ func (c *Manager) GetContactUnreadPreviewMessages(contactID, inboxID, limit int)
 			TextContent:      message.TextContent,
 			ContentType:      message.ContentType,
 			Author:           author,
+			IsSystem:         isSystem,
 			Attachments:      message.Attachments,
 			Meta:             message.Meta,
 		})
 	}
 	return previews, nil
+}
+
+// widgetMessageAuthor identifies the built-in account before removing its email.
+// A proactive message can have a configured sender name.
+func widgetMessageAuthor(message models.Message) (models.MessageAuthor, bool) {
+	author := message.Author
+	sender := proactiveSender(message.Meta)
+	isSystem := author.Type == umodels.UserTypeAgent && author.Email.String == umodels.SystemUserEmail && sender == ""
+	if sender != "" {
+		author.FirstName = sender
+		author.LastName = ""
+	}
+	author.Email = null.String{}
+	return author, isSystem
 }
 
 // GetChatConversation retrieves a single chat conversation by UUID
@@ -2219,13 +2229,7 @@ func (m *Manager) BuildWidgetConversationResponse(conversation models.Conversati
 			attachments := msg.Attachments
 			m.SignAttachmentURLs(attachments)
 
-			// Strip agent email from widget responses.
-			author := msg.Author
-			if sender := proactiveSender(msg.Meta); sender != "" {
-				author.FirstName = sender
-				author.LastName = ""
-			}
-			author.Email = null.String{}
+			author, isSystem := widgetMessageAuthor(msg)
 
 			chatMessages = append(chatMessages, models.ChatMessage{
 				ID:               msg.ID,
@@ -2238,6 +2242,7 @@ func (m *Manager) BuildWidgetConversationResponse(conversation models.Conversati
 				ConversationUUID: msg.ConversationUUID,
 				Meta:             msg.Meta,
 				Author:           author,
+				IsSystem:         isSystem,
 				Attachments:      attachments,
 			})
 		}

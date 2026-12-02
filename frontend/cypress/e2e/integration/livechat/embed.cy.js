@@ -127,6 +127,63 @@ describe('Live chat widget embedded on a host page', () => {
     })
   }
 
+  it('localizes the visitor rating flow and its unread preview in Chinese', () => {
+    const prompt = '请为本次会话评分'
+    const visitorMessage = '访客评分测试'
+    const systemReply = '这是一条测试回复'
+    let inbox
+    let sessionToken
+
+    cy.createLivechatInbox(embedConfig({ language: 'auto' }), { csat_enabled: true }).then(
+      (created) => { inbox = created }
+    )
+    cy.intercept('POST', '/api/v1/widget/chat/conversations/init').as('initVisitorConversation')
+    cy.then(() => cy.visitWidgetHost(inbox.uuid, { language: 'zh-CN' }))
+    cy.widgetLauncher().click()
+    cy.widgetBody().contains(startButtonText).click()
+    cy.widgetBody().find('textarea').type(visitorMessage)
+    cy.widgetBody().find('button[aria-label="发送"]').click()
+    cy.wait('@initVisitorConversation', { log: false }).then(({ response }) => {
+      sessionToken = response.body.data.session_token
+    })
+    cy.widgetBody().contains(visitorMessage, { timeout: 20000 }).should('be.visible')
+
+    cy.then(() => cy.agentReplyToLatestConversation(inbox, systemReply))
+    cy.widgetBody().contains('[data-message-uuid]', systemReply, { timeout: 20000 })
+      .should('contain.text', '系统')
+      .invoke('text').should('match', /系统\s*•\s*(现在|\d+(?:秒|分钟)前)/)
+
+    cy.widgetLauncher().click({ force: true })
+    cy.get('iframe[src*="/widget?inbox_id="]').should('not.be.visible')
+    cy.then(() => cy.latestConversation(inbox)).then((conversation) =>
+      cy.api('PUT', `/api/v1/conversations/${conversation.uuid}/status`, { status: 'Resolved' })
+        .its('status').should('eq', 200)
+    )
+
+    cy.window({ timeout: 20000 }).its('Libredesk.previewHost', { timeout: 20000 })
+      .then((host) => cy.wrap(host).shadow())
+      .contains('button.open', prompt).should('contain.text', '系统').click()
+    cy.widgetBody().contains(prompt, { timeout: 20000 }).should('be.visible')
+    cy.widgetBody().find('button[aria-label="更多"]').should('be.visible')
+
+    cy.window().then((win) => win.Libredesk.setLanguage('en-US'))
+    cy.widgetBody().contains('Please rate this conversation:').should('be.visible')
+    cy.widgetBody().find('button[aria-label="Excellent"]').should('be.visible')
+    cy.window().then((win) => win.Libredesk.setLanguage('zh-CN'))
+    cy.widgetBody().find('button[aria-label="非常好"]').click()
+    cy.widgetBody().contains('button', '提交反馈').click()
+    cy.widgetBody().contains('感谢您的反馈！').should('be.visible')
+
+    // Reopen with the session issued to this synthetic visitor.
+    cy.then(() => cy.setCookie(`libredesk-session-${inbox.uuid}`, sessionToken, { log: false }))
+    cy.reload()
+    cy.widgetLauncher().click()
+    cy.widgetBody().contains('button', prompt, { timeout: 20000 }).should('contain.text', '系统')
+    cy.widgetBody().contains('[role="tab"]', '消息').click()
+    cy.widgetBody().contains('button', prompt).should('contain.text', '系统').click()
+    cy.widgetBody().contains('感谢您的反馈！', { timeout: 20000 }).should('be.visible')
+  })
+
   it('moves the launcher when the inbox launcher position changes', () => {
     cy.createLivechatInbox(
       embedConfig({ launcher: { position: 'right', spacing: { side: 20, bottom: 20 } } })

@@ -6,8 +6,9 @@
           <slot />
         </div>
       </main>
-      <footer class="flex justify-center px-4 pb-6">
+      <footer class="flex justify-center gap-3 px-4 pb-6">
         <PoweredBy />
+        <SourceCodeLink />
       </footer>
     </div>
   </div>
@@ -15,6 +16,7 @@
 
 <script setup>
 import PoweredBy from '@shared-ui/components/PoweredBy.vue'
+import SourceCodeLink from '@shared-ui/components/SourceCodeLink.vue'
 </script>
 
 <style scoped>

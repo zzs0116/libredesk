@@ -410,9 +410,11 @@ SELECT
     cs.name as status,
     COALESCE(c.last_interaction, '') as "last_message.content",
     c.last_interaction_at as "last_message.created_at",
+    COALESCE(lm.meta->>'is_csat' = 'true', FALSE) AS "last_message.is_csat",
+    COALESCE(lis.type = 'agent' AND lis.email = 'System' AND NULLIF(lm.meta->>'proactive_sender', '') IS NULL, FALSE) AS "last_message.is_system",
     COALESCE(lis.id, 0) AS "last_message.author.id",
-    COALESCE(lis.first_name, '') AS "last_message.author.first_name",
-    COALESCE(lis.last_name, '') AS "last_message.author.last_name",
+    COALESCE(NULLIF(lm.meta->>'proactive_sender', ''), lis.first_name, '') AS "last_message.author.first_name",
+    CASE WHEN NULLIF(lm.meta->>'proactive_sender', '') IS NOT NULL THEN '' ELSE COALESCE(lis.last_name, '') END AS "last_message.author.last_name",
     COALESCE(lis.avatar_url, '') AS "last_message.author.avatar_url",
     COALESCE(c.last_interaction_sender::TEXT, '') AS "last_message.author.type",
     (SELECT CASE WHEN COUNT(*) > 9 THEN 10 ELSE COUNT(*) END
@@ -437,6 +439,13 @@ LEFT JOIN conversation_statuses cs ON c.status_id = cs.id
 LEFT JOIN users au ON c.assigned_user_id = au.id
 LEFT JOIN ai_assistants aa ON aa.user_id = au.id
 LEFT JOIN users lis ON c.last_interaction_sender_id = lis.id
+LEFT JOIN LATERAL (
+    SELECT m.meta
+    FROM conversation_messages m
+    WHERE m.conversation_id = c.id AND m.private = FALSE AND m.type IN ('incoming', 'outgoing')
+      AND m.created_at = c.last_interaction_at AND m.sender_id = c.last_interaction_sender_id
+    ORDER BY m.id DESC LIMIT 1
+) lm ON TRUE
 WHERE c.uuid = $1
   AND inb.deleted_at IS NULL;
 
@@ -506,9 +515,11 @@ SELECT
     cs.name as status,
     COALESCE(c.last_interaction, '') as "last_message.content",
     c.last_interaction_at as "last_message.created_at",
+    COALESCE(lm.meta->>'is_csat' = 'true', FALSE) AS "last_message.is_csat",
+    COALESCE(lis.type = 'agent' AND lis.email = 'System' AND NULLIF(lm.meta->>'proactive_sender', '') IS NULL, FALSE) AS "last_message.is_system",
     COALESCE(lis.id, 0) AS "last_message.author.id",
-    COALESCE(lis.first_name, '') AS "last_message.author.first_name",
-    COALESCE(lis.last_name, '') AS "last_message.author.last_name",
+    COALESCE(NULLIF(lm.meta->>'proactive_sender', ''), lis.first_name, '') AS "last_message.author.first_name",
+    CASE WHEN NULLIF(lm.meta->>'proactive_sender', '') IS NOT NULL THEN '' ELSE COALESCE(lis.last_name, '') END AS "last_message.author.last_name",
     COALESCE(lis.avatar_url, '') AS "last_message.author.avatar_url",
     COALESCE(c.last_interaction_sender::TEXT, '') AS "last_message.author.type",
     (SELECT CASE WHEN COUNT(*) > 9 THEN 10 ELSE COUNT(*) END
@@ -532,6 +543,13 @@ INNER JOIN users con ON c.contact_id = con.id
 LEFT JOIN conversation_statuses cs ON c.status_id = cs.id
 LEFT JOIN users au ON c.assigned_user_id = au.id
 LEFT JOIN users lis ON c.last_interaction_sender_id = lis.id
+LEFT JOIN LATERAL (
+    SELECT m.meta
+    FROM conversation_messages m
+    WHERE m.conversation_id = c.id AND m.private = FALSE AND m.type IN ('incoming', 'outgoing')
+      AND m.created_at = c.last_interaction_at AND m.sender_id = c.last_interaction_sender_id
+    ORDER BY m.id DESC LIMIT 1
+) lm ON TRUE
 WHERE c.contact_id = $1 AND c.inbox_id = $2
   AND inb.deleted_at IS NULL
   AND con.deleted_at IS NULL

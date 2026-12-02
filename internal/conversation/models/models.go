@@ -96,6 +96,8 @@ type LastChatMessage struct {
 	Content     string                 `db:"content" json:"content"`
 	CreatedAt   time.Time              `db:"created_at" json:"created_at"`
 	Author      umodels.ChatUser       `db:"author" json:"author"`
+	IsCSAT      bool                   `db:"is_csat" json:"is_csat,omitempty"`
+	IsSystem    bool                   `db:"is_system" json:"is_system,omitempty"`
 }
 
 type ChatConversation struct {
@@ -119,6 +121,7 @@ type ChatMessage struct {
 	TextContent      string                 `json:"text_content"`
 	ContentType      string                 `json:"content_type"`
 	Author           MessageAuthor          `json:"author"`
+	IsSystem         bool                   `json:"is_system,omitempty"`
 	Attachments      attachment.Attachments `json:"attachments"`
 	Meta             json.RawMessage        `json:"meta"`
 }
