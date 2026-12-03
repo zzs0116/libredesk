@@ -13,6 +13,7 @@ async function initWidget () {
         const urlParams = new URLSearchParams(window.location.search)
         const inboxID = urlParams.get('inbox_id')
         const hostLang = urlParams.get('lang')
+        const hostTheme = urlParams.get('theme')
 
         if (!inboxID) {
             throw new Error('`inbox_id` is missing in query parameters')
@@ -57,6 +58,7 @@ async function initWidget () {
         // Store widget config globally for access in App.vue
         app.config.globalProperties.$widgetConfig = widgetConfig
         app.config.globalProperties.$widgetLanguagePreference = language.requestedLocale
+        app.config.globalProperties.$widgetThemeOverride = hostTheme || ''
         app.mount('#app')
     } catch (error) {
         console.error('Error initializing widget:', error)

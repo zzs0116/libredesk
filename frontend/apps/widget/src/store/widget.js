@@ -13,6 +13,7 @@ export const useWidgetStore = defineStore('widget', () => {
     const connectionFailed = ref(false)
     const connecting = ref(false)
     const connected = ref(false)
+    const themeOverride = ref('')
 
 
     const prefersDark = ref(false)
@@ -28,8 +29,9 @@ export const useWidgetStore = defineStore('widget', () => {
     const isChatView = computed(() => isInChatView.value)
 
     const isDark = computed(() => {
-        if (config.value.theme === 'dark') return true
-        if (config.value.theme === 'system') return prefersDark.value
+        const activeTheme = themeOverride.value || config.value.theme
+        if (activeTheme === 'dark') return true
+        if (activeTheme === 'system') return prefersDark.value
         return false
     })
 
@@ -143,6 +145,10 @@ export const useWidgetStore = defineStore('widget', () => {
         connected.value = value
     }
 
+    const setThemeOverride = (theme) => {
+        themeOverride.value = ['light', 'dark', 'system'].includes(theme) ? theme : ''
+    }
+
     return {
         // State
         isOpen,
@@ -177,5 +183,6 @@ export const useWidgetStore = defineStore('widget', () => {
         setConnectionFailed,
         setConnecting,
         setConnected,
+        setThemeOverride,
     }
 })

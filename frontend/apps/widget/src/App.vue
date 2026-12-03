@@ -51,6 +51,9 @@ help.fallbackLocale = locale.value
 if (widgetConfig) {
   widgetStore.updateConfig(widgetConfig)
 }
+if (globals.$widgetThemeOverride) {
+  widgetStore.setThemeOverride(globals.$widgetThemeOverride)
+}
 
 const customColorStyle = computed(() => {
   const style = {}
@@ -178,6 +181,8 @@ const setupParentMessageListeners = () => {
       }
     } else if (event.data.type === 'SET_LANGUAGE') {
       await setLanguage(event.data.language)
+    } else if (event.data.type === 'SET_THEME') {
+      widgetStore.setThemeOverride(event.data.theme)
     } else if (event.data.type === 'SET_JWT_TOKEN') {
       if (event.data.visitorToken) {
         initVisitorToken(event.data.visitorToken)

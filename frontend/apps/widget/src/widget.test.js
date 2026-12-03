@@ -219,3 +219,45 @@ describe('opening proactive messages', () => {
     expect(widget.postToIframe).toHaveBeenCalledExactlyOnceWith({ type: 'WIDGET_OPENED' })
   })
 })
+
+describe('host theme synchronization', () => {
+  const settings = {
+    theme: 'system',
+    launcher: { position: 'right', spacing: { side: 20, bottom: 20 }, icon_scale: 100 },
+    branding: {
+      light: { launcher: { color: '#ffffff', logo_url: 'https://shop.ok-ai.im/light.png' } },
+      dark: { launcher: { color: '#111111', logo_url: 'https://shop.ok-ai.im/dark.png' } }
+    }
+  }
+
+  test('passes initial theme to iframe URL and syncs launcher and iframe on setTheme', () => {
+    const themed = new window.Libredesk({ baseURL: window.location.origin, inboxID: 'test', theme: 'dark' })
+    vi.spyOn(themed, 'postToIframe').mockImplementation(() => {})
+    vi.spyOn(themed, 'renderPreviews').mockImplementation(() => {})
+    themed.widgetSettings = settings
+    themed.createElements()
+
+    expect(themed.iframe.src).toContain('&theme=dark')
+    expect(themed.defaultIcon.src).toBe('https://shop.ok-ai.im/dark.png')
+
+    // 未 widgetLoaded 前切换主题：立即更新启动器并在 WIDGET_LOADED 时补发 SET_THEME
+    themed.setTheme('light')
+    expect(themed.defaultIcon.src).toBe('https://shop.ok-ai.im/light.png')
+    expect(themed.postToIframe).not.toHaveBeenCalled()
+
+    themed.handleWidgetLoaded()
+    expect(themed.postToIframe).toHaveBeenCalledWith({ type: 'SET_THEME', theme: 'light' })
+
+    // widgetLoaded 之后再次切换主题：实时更新启动器并通知 iframe
+    themed.postToIframe.mockClear()
+    themed.setTheme('dark')
+    expect(themed.defaultIcon.src).toBe('https://shop.ok-ai.im/dark.png')
+    expect(themed.postToIframe).toHaveBeenCalledWith({ type: 'SET_THEME', theme: 'dark' })
+
+    // 非法值归一化为空，回退到收件箱默认配置
+    themed.postToIframe.mockClear()
+    themed.setTheme('invalid')
+    expect(themed.theme).toBe('')
+    expect(themed.postToIframe).toHaveBeenCalledWith({ type: 'SET_THEME', theme: '' })
+  })
+})

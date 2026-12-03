@@ -31,6 +31,12 @@
 - 经用户确认后，将 Railway 生产 `libredesk` 服务（`support.ok-ai.im`）切换至上述 `r3` 固定摘要并触发部署（Deployment `a6b49424-d478-4de6-81d4-2f3b00bae8ad`，状态 `SUCCESS`）；原有域名、PostgreSQL、Redis 与附件挂载卷不变。（Gemini）
 - 线上验收通过：`https://support.ok-ai.im/health` 返回 `{"status":"success","data":true}`；访客组件（`https://support.ok-ai.im/widget?inbox_id=bd10ef8b-1ea1-4bc7-bac6-fec4411c7fd8&lang=zh-CN`）及 `shop.ok-ai.im` 桌面端/移动端内嵌聊天窗底部均已移除「源代码」链接（DOM 无 GitHub 源码外链）。（Gemini）
 
+## 2026-12-04
+
+### 宿主主题实时联动（`setTheme`）
+
+- 在 `static/widget.js`、`frontend/apps/widget/src/store/widget.js`、`main.js`、`App.vue` 仿照 `setLanguage` 增加 `theme` 初始配置参数与 `setTheme('light' | 'dark' | 'system')` 接口：宿主站点切换主题时实时更新启动器徽标/底色并通过 `SET_THEME` 消息同步切换 iframe 聊天窗深浅色（保留默认跟随收件箱配置行为）。补充 `widget.test.js` 主题联动单测，待构建 `okai-v2.10.0-r2` 镜像并上线 Railway。（Gemini）
+
 ### `okai-v2.9.2-r4` 全链路汉化发布与上线
 
 - 语言包与门禁：新增 `scripts/check-i18n.mjs` 自动化校验门禁；将 `i18n/zh-CN.json` 从 1,089 条补齐并精校至 1,910 条（与 `i18n/en-US.json` 100% 键对齐，补齐 749 条缺失词条、3 个 Go 幽灵 key 及 70 条前后端新增提取 key），统一术语（`Snoozed` →「稍后处理」、`Conversation` →「会话」、`Tag` →「标签」等），删除废弃 key `admin.inbox.fromNameTemplate.variables`，修复复数与占位符问题，`node scripts/check-i18n.mjs` 0 缺失、0 异常。（Gemini 4 Hydrogen High）

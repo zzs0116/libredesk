@@ -70,6 +70,8 @@
             this.isExpanded = false;
             this.hideLauncher = config.hideLauncher || false;
             this.language = config.language || '';
+            this.theme = this.normalizeTheme(config.theme);
+            this.iframeTheme = '';
             this.widgetLoaded = false;
             this._onShowCallback = null;
             this._onHideCallback = null;
@@ -333,8 +335,10 @@
             this.iframe.id = `libredesk-widget-${this.config.inboxID}`;
             this.toggleButton.setAttribute('aria-controls', this.iframe.id);
             this.iframe.src = `${this.config.baseURL}/widget?inbox_id=${encodeURIComponent(this.config.inboxID)}&parent_origin=${encodeURIComponent(window.location.origin)}` +
-                (this.language ? `&lang=${encodeURIComponent(this.language)}` : '');
+                (this.language ? `&lang=${encodeURIComponent(this.language)}` : '') +
+                (this.theme ? `&theme=${encodeURIComponent(this.theme)}` : '');
             this.iframeLanguage = this.language;
+            this.iframeTheme = this.theme;
             this.iframe.title = this.config.brandName || this.widgetSettings?.brand_name || '在线客服';
             this.iframe.style.cssText = `
                 position: fixed;
@@ -383,14 +387,22 @@
             style.objectFit = full ? 'cover' : 'contain';
         }
 
+        normalizeTheme (theme) {
+            return theme === 'light' || theme === 'dark' || theme === 'system' ? theme : '';
+        }
+
+        effectiveTheme () {
+            return this.theme || this.widgetSettings?.theme || 'light';
+        }
+
         prefersDark () {
             return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         }
 
         branding () {
-            const theme = this.widgetSettings.theme;
+            const theme = this.effectiveTheme();
             const isDark = theme === 'dark' || (theme === 'system' && this.prefersDark());
-            return this.widgetSettings.branding?.[isDark ? 'dark' : 'light'] || {};
+            return this.widgetSettings?.branding?.[isDark ? 'dark' : 'light'] || {};
         }
 
         launcherColor () {
@@ -412,7 +424,7 @@
             if (!window.matchMedia) return;
             const query = window.matchMedia('(prefers-color-scheme: dark)');
             const onChange = () => {
-                if (this.widgetSettings.theme === 'system') this.applyLauncherTheme();
+                if (this.effectiveTheme() === 'system') this.applyLauncherTheme();
             };
             // Safari 13.1 and older only have the deprecated addListener.
             if (query.addEventListener) query.addEventListener('change', onChange);
@@ -614,9 +626,13 @@
             this.widgetLoaded = true;
             this.updateLauncherVisibility();
             this.renderPreviews();
-            // setLanguage() may have been called before the iframe loaded.
+            // setLanguage() / setTheme() may have been called before the iframe loaded.
             if (this.language !== this.iframeLanguage) {
                 this.postToIframe({ type: 'SET_LANGUAGE', language: this.language });
+            }
+            if (this.theme !== this.iframeTheme) {
+                this.iframeTheme = this.theme;
+                this.postToIframe({ type: 'SET_THEME', theme: this.theme });
             }
         }
 
@@ -973,6 +989,17 @@
             this.language = language || '';
             if (this.widgetLoaded) {
                 this.postToIframe({ type: 'SET_LANGUAGE', language: this.language });
+            }
+        }
+
+        setTheme (theme) {
+            this.theme = this.normalizeTheme(theme);
+            if (this.widgetSettings) {
+                this.applyLauncherTheme();
+            }
+            if (this.widgetLoaded) {
+                this.iframeTheme = this.theme;
+                this.postToIframe({ type: 'SET_THEME', theme: this.theme });
             }
         }
 
