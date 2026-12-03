@@ -4,7 +4,7 @@
     <div class="bg-muted/30 box py-6 px-3" v-if="!isNewForm">
       <div class="flex items-start gap-6">
         <Avatar class="w-20 h-20">
-          <AvatarImage :src="props.initialValues.avatar_url || ''" :alt="Avatar" />
+          <AvatarImage :src="props.initialValues.avatar_url || ''" alt="" />
           <AvatarFallback>
             {{ getInitials(props.initialValues.first_name, props.initialValues.last_name) }}
           </AvatarFallback>
@@ -26,11 +26,7 @@
               <div>
                 <p class="ui-description">{{ $t('globals.terms.lastActive') }}</p>
                 <p class="text-sm font-medium text-foreground">
-                  {{
-                    props.initialValues.last_active_at
-                      ? format(new Date(props.initialValues.last_active_at), 'PPpp')
-                      : 'N/A'
-                  }}
+                  {{ formatDateTime(props.initialValues.last_active_at) }}
                 </p>
               </div>
             </div>
@@ -39,11 +35,7 @@
               <div>
                 <p class="ui-description">{{ $t('globals.terms.lastLogin') }}</p>
                 <p class="text-sm font-medium text-foreground">
-                  {{
-                    props.initialValues.last_login_at
-                      ? format(new Date(props.initialValues.last_login_at), 'PPpp')
-                      : 'N/A'
-                  }}
+                  {{ formatDateTime(props.initialValues.last_login_at) }}
                 </p>
               </div>
             </div>
@@ -205,7 +197,7 @@
         <!-- Last Used Info -->
         <div v-if="apiKeyLastUsedAt" class="text-xs text-muted-foreground">
           {{ $t('globals.messages.lastUsed') }}:
-          {{ format(new Date(apiKeyLastUsedAt), 'PPpp') }}
+          {{ formatDateTime(apiKeyLastUsedAt) }}
         </div>
       </div>
 
@@ -330,6 +322,7 @@ import { useI18n } from 'vue-i18n'
 import { useEmitter } from '@main/composables/useEmitter.js'
 import { EMITTER_EVENTS } from '@main/constants/emitterEvents.js'
 import { format } from 'date-fns'
+import { getDateFnsLocale, isChineseLocale } from '@shared-ui/utils/locale.js'
 import api from '@main/api/index.js'
 
 const props = defineProps({
@@ -356,7 +349,13 @@ const props = defineProps({
     required: false
   }
 })
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const formatDateTime = (value) => {
+  if (!value) return t('globals.terms.na')
+  return format(new Date(value), isChineseLocale(locale.value) ? 'yyyy年M月d日 HH:mm' : 'PPpp', {
+    locale: getDateFnsLocale(locale.value)
+  })
+}
 const submitLabel = computed(() => {
   return (
     props.submitLabel ||

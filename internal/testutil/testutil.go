@@ -62,10 +62,15 @@ func NewDB(t *testing.T, name string) *sqlx.DB {
 
 // NewI18n loads the en-US translations.
 func NewI18n(t *testing.T) *i18n.I18n {
+	return NewI18nLocale(t, "en-US")
+}
+
+// NewI18nLocale loads translations for the given locale code (e.g. "en-US", "zh-CN").
+func NewI18nLocale(t *testing.T, locale string) *i18n.I18n {
 	t.Helper()
-	mgr, err := i18n.NewFromFile(filepath.Join(repoRoot(t), "i18n", "en-US.json"))
+	mgr, err := i18n.NewFromFile(filepath.Join(repoRoot(t), "i18n", locale+".json"))
 	if err != nil {
-		t.Fatalf("loading i18n: %v", err)
+		t.Fatalf("loading i18n %s: %v", locale, err)
 	}
 	return mgr
 }

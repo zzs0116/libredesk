@@ -185,6 +185,7 @@ const notesCache = new Map()
 <script setup>
 import { ref, watch, computed, onMounted, onUnmounted } from 'vue'
 import { format, formatDistanceToNow } from 'date-fns'
+import { getDateFnsLocale, isChineseLocale } from '@shared-ui/utils/locale.js'
 import { Button } from '@shared-ui/components/ui/button'
 import { Card, CardHeader, CardContent } from '@shared-ui/components/ui/card'
 import { Avatar, AvatarImage, AvatarFallback } from '@shared-ui/components/ui/avatar'
@@ -218,7 +219,7 @@ import api from '@main/api'
 
 const props = defineProps({ contactId: Number, compact: { type: Boolean, default: false } })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const emitter = useEmitter()
 const userStore = useUserStore()
 
@@ -262,8 +263,15 @@ const fetchNotes = async (contactId = props.contactId, { useCache = true } = {})
   }
 }
 
-const formatDate = (date) => format(new Date(date), 'PPP p')
-const relativeDate = (date) => formatDistanceToNow(new Date(date), { addSuffix: true })
+const formatDate = (date) =>
+  format(new Date(date), isChineseLocale(locale.value) ? 'yyyy年M月d日 HH:mm' : 'PPP p', {
+    locale: getDateFnsLocale(locale.value)
+  })
+const relativeDate = (date) =>
+  formatDistanceToNow(new Date(date), {
+    addSuffix: true,
+    locale: getDateFnsLocale(locale.value)
+  })
 
 const startAddingNote = () => {
   isAddingNote.value = true

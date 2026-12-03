@@ -41,6 +41,17 @@ type availabilityRequest struct {
 	Source string `json:"source"`
 }
 
+func siteBrand(app *App) string {
+	if app != nil {
+		if c, ok := app.consts.Load().(*constants); ok && c != nil {
+			if name := strings.TrimSpace(c.SiteName); name != "" {
+				return name
+			}
+		}
+	}
+	return "OKAI"
+}
+
 const availabilitySourceIdle = "idle"
 
 type agentReq struct {
@@ -247,7 +258,7 @@ func handleCreateAgent(r *fastglue.Request) error {
 
 		if err := app.notifier.Send(notifier.Message{
 			RecipientEmails: []string{req.Email},
-			Subject:         app.i18n.T("globals.messages.welcomeToLibredesk"),
+			Subject:         app.i18n.Ts("email.welcome.subject", "brand", siteBrand(app)),
 			Content:         content,
 			Provider:        notifier.ProviderEmail,
 		}); err != nil {
@@ -458,7 +469,7 @@ func handleResetPassword(r *fastglue.Request) error {
 
 	if err := app.notifier.Send(notifier.Message{
 		RecipientEmails: []string{agent.Email.String},
-		Subject:         "Reset Password",
+		Subject:         app.i18n.T("email.resetPassword.subject"),
 		Content:         content,
 		Provider:        notifier.ProviderEmail,
 	}); err != nil {

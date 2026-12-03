@@ -222,6 +222,7 @@ import SelectAgentCombobox from '@main/components/combobox/SelectAgentCombobox.v
 import SelectTeamCombobox from '@main/components/combobox/SelectTeamCombobox.vue'
 import SelectTagCombobox from '@main/components/combobox/SelectTagCombobox.vue'
 import { TAG_ACTION } from '@/constants/conversation'
+import { localizePriority, withLocalizedLabels } from '@/utils/localizedDefaults'
 import api from '@/api'
 
 const SIDEBAR_TAB_CLASS = 'h-full rounded-none border-b-2 border-transparent px-0 text-xs font-normal focus-visible:ring-inset focus-visible:ring-offset-0 data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:font-medium data-[state=active]:shadow-none'
@@ -374,7 +375,9 @@ const applySuggestedTag = (tag) => {
   tagSuggestions.value = tagSuggestions.value.filter((suggestion) => suggestion !== tag)
 }
 
-const priorityOptions = computed(() => conversationStore.priorityOptions)
+const priorityOptions = computed(() =>
+  withLocalizedLabels(conversationStore.priorityOptions, localizePriority, t)
+)
 
 const handleAssignedUserChange = (id) => {
   conversationStore.updateAssignee('user', {

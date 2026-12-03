@@ -33,6 +33,7 @@ import { useEmitter } from '@main/composables/useEmitter'
 import { EMITTER_EVENTS, CONVERSATION_ACTIONS } from '@main/constants/emitterEvents'
 import { permissions as perms } from '@main/constants/permissions'
 import { CONVERSATION_DEFAULT_STATUSES, TAG_ACTION } from '@main/constants/conversation'
+import { localizePriority, localizeStatus } from '@main/utils/localizedDefaults'
 import { MACROS_COMMAND } from '../useCommandPalette'
 import { SECTIONS } from '../sections'
 
@@ -138,9 +139,11 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     for (const status of conversationStore.statusOptions) {
       if (status.label === current) continue
       const isSnooze = status.label === CONVERSATION_DEFAULT_STATUSES.SNOOZED
+      const displayLabel = localizeStatus(status.label, t)
       commands.push({
         id: `conv.status.${status.value}`,
-        label: status.label,
+        label: displayLabel,
+        keywords: displayLabel !== status.label ? [status.label] : undefined,
         parent: 'conv.status',
         icon: isSnooze ? CalendarClock : CircleDot,
         navigateTo: isSnooze ? SNOOZE_COMMAND : undefined,
@@ -163,17 +166,21 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     },
     ...conversationStore.priorityOptions
       .filter((priority) => priority.label !== conv.priority)
-      .map((priority) => ({
-        id: `conv.priority.${priority.value}`,
-        label: priority.label,
-        parent: 'conv.priority',
-        icon: Flag,
-        run: () => {
-          conv.priority = priority.label
-          conv.priority_id = priority.value
-          return conversationStore.updatePriority(priority.label)
+      .map((priority) => {
+        const displayLabel = localizePriority(priority.label, t)
+        return {
+          id: `conv.priority.${priority.value}`,
+          label: displayLabel,
+          keywords: displayLabel !== priority.label ? [priority.label] : undefined,
+          parent: 'conv.priority',
+          icon: Flag,
+          run: () => {
+            conv.priority = priority.label
+            conv.priority_id = priority.value
+            return conversationStore.updatePriority(priority.label)
+          }
         }
-      }))
+      })
   ]
 
   const assignAgent = (id) => {

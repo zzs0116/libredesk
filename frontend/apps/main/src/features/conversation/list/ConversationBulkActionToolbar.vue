@@ -95,7 +95,7 @@
           :key="status.value"
           @click="bulkUpdateStatus(status.label)"
         >
-          {{ status.label }}
+          {{ localizeStatus(status.label, t) }}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -129,6 +129,7 @@ import SelectAgentCombobox from '@main/components/combobox/SelectAgentCombobox.v
 import SelectTeamCombobox from '@main/components/combobox/SelectTeamCombobox.vue'
 import SelectTagCombobox from '@main/components/combobox/SelectTagCombobox.vue'
 import { useConversationStore } from '@/stores/conversation'
+import { localizeStatus } from '@/utils/localizedDefaults'
 import { useBulkActionPermissions } from '@/composables/useBulkActionPermissions'
 import { useBulkActions } from '@/composables/useBulkActions'
 

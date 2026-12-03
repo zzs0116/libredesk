@@ -1,3 +1,5 @@
+import { translateActive } from './locale.js'
+
 /**
  * Handle Axios http error response
  * @param {any} error - Axios error
@@ -6,7 +8,7 @@
 function handleHTTPError (error) {
   let resp = {
     status: 'error',
-    message: 'Unknown error',
+    message: translateActive('globals.errors.unknownError', 'Unknown error'),
     error_type: 'GeneralException',
     data: null,
     status_code: null
@@ -25,11 +27,17 @@ function handleHTTPError (error) {
     }
     resp.status_code = error.response.status
   } else if (error.request) {
-    resp.message = 'No response from server. Check if you are still connected to internet.'
+    resp.message = translateActive(
+      'globals.errors.noServerResponse',
+      'No response from server. Check if you are still connected to internet.'
+    )
   } else if (error.message) {
     resp.message = error.message
   } else {
-    resp.message = 'Error setting up the request'
+    resp.message = translateActive(
+      'globals.errors.requestSetupError',
+      'Error setting up the request'
+    )
   }
   return resp
 }

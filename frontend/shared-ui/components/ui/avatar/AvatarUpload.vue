@@ -13,7 +13,7 @@
     <div
       class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer rounded-full"
     >
-      <span class="text-white font-semibold">{{ label }}</span>
+      <span class="text-white font-semibold">{{ label || t('globals.messages.upload') }}</span>
     </div>
 
     <!-- Delete Icon -->
@@ -22,7 +22,7 @@
       type="button"
       :disabled="disabled"
       class="absolute top-1 right-1 rounded-full p-0.5 bg-destructive text-destructive-foreground shadow-md z-10 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer disabled:cursor-not-allowed"
-      aria-label="Remove avatar"
+      :aria-label="t('account.removeAvatar')"
       @click.stop="emit('remove')"
     >
       <X size="14" />
@@ -88,7 +88,7 @@ const props = defineProps({
   initials: String,
   label: {
     type: String,
-    default: 'Upload'
+    default: ''
   },
   disabled: {
     type: Boolean,

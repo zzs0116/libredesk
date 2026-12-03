@@ -21,6 +21,7 @@
             <Calendar
               mode="single"
               v-model="selectedDate"
+              :locale="locale"
               @update:model-value="datePickerOpen = false"
             />
           </PopoverContent>
@@ -64,7 +65,7 @@ defineProps({
 })
 const emit = defineEmits(['update:open'])
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const emitter = useEmitter()
 const conversationStore = useConversationStore()
 const datePickerOpen = ref(false)

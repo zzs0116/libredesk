@@ -111,6 +111,7 @@ import DateFilterValue from '@main/components/filter/DateFilterValue.vue'
 import { useConversationStore } from '@main/stores/conversation'
 import { useInboxStore } from '@main/stores/inbox'
 import { useTagStore } from '@main/stores/tag'
+import { localizePriority, localizeStatus, withLocalizedLabels } from '@main/utils/localizedDefaults'
 import SearchTagFilter from './SearchTagFilter.vue'
 import { UNASSIGNED } from './searchFilters'
 
@@ -139,8 +140,12 @@ watch(advancedFilterCount, (count, previousCount) => {
 
 const { t } = useI18n()
 const conversationStore = useConversationStore()
-const statusItems = computed(() => asStringValues(conversationStore.statusOptions))
-const priorityItems = computed(() => asStringValues(conversationStore.priorityOptions))
+const statusItems = computed(() =>
+  withLocalizedLabels(asStringValues(conversationStore.statusOptions), localizeStatus, t)
+)
+const priorityItems = computed(() =>
+  withLocalizedLabels(asStringValues(conversationStore.priorityOptions), localizePriority, t)
+)
 const inboxStore = useInboxStore()
 const tagStore = useTagStore()
 

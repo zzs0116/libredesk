@@ -16,6 +16,8 @@
       <EmojiPicker
         ref="emojiPickerRef"
         :native="true"
+        :static-texts="emojiPickerLocale.staticTexts"
+        :group-names="emojiPickerLocale.groupNames"
         @select="onSelectEmoji"
         class="origin-bottom-left absolute bottom-14 left-0 md:left-14 z-20"
         v-if="isEmojiPickerVisible"
@@ -138,7 +140,7 @@
             :key="status.value"
             @click="handleSendAndSetStatus(status.label)"
           >
-            {{ status.label }}
+            {{ localizeStatus(status.label, t) }}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -151,7 +153,9 @@ const ICON_BUTTON_CLASS =
   'border-border/70 bg-background px-2 py-2 text-muted-foreground shadow-none max-md:min-h-11 max-md:min-w-11'
 
 import { ref, computed, defineAsyncComponent } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { onClickOutside } from '@vueuse/core'
+import { getEmojiPickerLocale } from '@shared-ui/utils/emojiPickerLocale.js'
 import { Button } from '@shared-ui/components/ui/button'
 import { Toggle } from '@shared-ui/components/ui/toggle'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@shared-ui/components/ui/tooltip'
@@ -165,6 +169,7 @@ import {
 } from '@shared-ui/components/ui/dropdown-menu'
 import WhatsAppIcon from '@main/components/icons/WhatsAppIcon.vue'
 import { useConversationStore } from '@main/stores/conversation'
+import { localizeStatus } from '@main/utils/localizedDefaults'
 import { useEmitter } from '@main/composables/useEmitter'
 import { EMITTER_EVENTS } from '@main/constants/emitterEvents.js'
 import { WHATSAPP_MEDIA_ACCEPT } from '@main/features/conversation/whatsappMedia'
@@ -227,6 +232,8 @@ const toggleEmojiPicker = (event) => {
 const conversationStore = useConversationStore()
 const emitter = useEmitter()
 const palette = useCommandPalette()
+const { t, locale } = useI18n()
+const emojiPickerLocale = computed(() => getEmojiPickerLocale(locale.value))
 
 const attachmentAccept = computed(() => (props.isWhatsApp ? WHATSAPP_MEDIA_ACCEPT : undefined))
 

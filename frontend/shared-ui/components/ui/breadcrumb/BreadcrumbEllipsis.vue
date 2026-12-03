@@ -1,10 +1,13 @@
 <script setup>
+import { useI18n } from 'vue-i18n'
 import { DotsHorizontalIcon } from '@radix-icons/vue'
 import { cn } from '../../../lib/utils'
 
 const props = defineProps({
   class: { type: null, required: false }
 })
+
+const { t } = useI18n()
 </script>
 
 <template>
@@ -16,6 +19,6 @@ const props = defineProps({
     <slot>
       <DotsHorizontalIcon class="h-4 w-4" />
     </slot>
-    <span class="sr-only">More</span>
+    <span class="sr-only">{{ t('globals.terms.more') }}</span>
   </span>
 </template>

@@ -1661,16 +1661,16 @@ const prechatConfig = ref({
   enabled: false,
   handoff_only: false,
   title: '',
-  fields: getDefaultPrechatFields(),
+  fields: getDefaultPrechatFields(t),
   visitors: {
     enabled: true,
     title: '',
-    fields: getDefaultPrechatFields()
+    fields: getDefaultPrechatFields(t)
   },
   users: {
     enabled: true,
     title: '',
-    fields: getDefaultPrechatFields()
+    fields: getDefaultPrechatFields(t)
   }
 })
 
@@ -1795,15 +1795,17 @@ const form = useForm({
           bottom: 20
         }
       },
-      greeting_message: 'Hello {{.FirstName | there}}',
-      introduction_message: 'How can we help?',
-      chat_introduction: 'Ask us anything, or share your feedback.',
+      greeting_message: t('admin.inbox.livechat.defaults.greetingMessage', {
+        firstNameTemplate: '{{.FirstName | there}}'
+      }),
+      introduction_message: t('admin.inbox.livechat.defaults.introductionMessage'),
+      chat_introduction: t('placeholders.chatIntroduction'),
       show_office_hours_in_chat: false,
       show_office_hours_after_assignment: false,
-      chat_reply_expectation_message: 'We typically reply in 5 minutes.',
+      chat_reply_expectation_message: t('admin.inbox.livechat.defaults.replyExpectationMessage'),
       notice_banner: {
         enabled: false,
-        text: 'Our response times are slower than usual. We regret the inconvenience caused.'
+        text: t('admin.inbox.livechat.defaults.noticeBannerText')
       },
       features: {
         transcript: props.isNewForm,
@@ -1821,7 +1823,7 @@ const form = useForm({
       blocked_ips: '',
       home_apps: [],
       visitors: {
-        start_conversation_button_text: 'Start conversation',
+        start_conversation_button_text: t('placeholders.startConversation'),
         allow_start_conversation: true,
         prevent_multiple_conversations: false,
         prevent_reply_to_closed_conversation: false,
@@ -1829,7 +1831,7 @@ const form = useForm({
         direct_to_conversation: false
       },
       users: {
-        start_conversation_button_text: 'Start conversation',
+        start_conversation_button_text: t('placeholders.startConversation'),
         allow_start_conversation: true,
         prevent_multiple_conversations: false,
         prevent_reply_to_closed_conversation: false,
@@ -1840,16 +1842,16 @@ const form = useForm({
         enabled: false,
         handoff_only: false,
         title: '',
-        fields: getDefaultPrechatFields(),
+        fields: getDefaultPrechatFields(t),
         visitors: {
           enabled: true,
           title: '',
-          fields: getDefaultPrechatFields()
+          fields: getDefaultPrechatFields(t)
         },
         users: {
           enabled: true,
           title: '',
-          fields: getDefaultPrechatFields()
+          fields: getDefaultPrechatFields(t)
         }
       }
     }
@@ -2144,12 +2146,12 @@ watch(
     for (const audience of ['visitors', 'users']) {
       const existingFields = pc[audience].fields
       if (existingFields.length === 0) {
-        pc[audience].fields = getDefaultPrechatFields()
+        pc[audience].fields = getDefaultPrechatFields(t)
         continue
       }
       const existingKeys = new Set(existingFields.map((field) => field.key))
       let nextOrder = existingFields.reduce((max, field) => Math.max(max, field.order || 0), 0)
-      const missing = getDefaultPrechatFields()
+      const missing = getDefaultPrechatFields(t)
         .filter((field) => !existingKeys.has(field.key))
         .map((field) => ({ ...field, order: ++nextOrder }))
       pc[audience].fields = [...existingFields, ...missing]

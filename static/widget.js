@@ -335,7 +335,7 @@
             this.iframe.src = `${this.config.baseURL}/widget?inbox_id=${encodeURIComponent(this.config.inboxID)}&parent_origin=${encodeURIComponent(window.location.origin)}` +
                 (this.language ? `&lang=${encodeURIComponent(this.language)}` : '');
             this.iframeLanguage = this.language;
-            this.iframe.title = 'libredesk';
+            this.iframe.title = this.config.brandName || this.widgetSettings?.brand_name || '在线客服';
             this.iframe.style.cssText = `
                 position: fixed;
                 border: none;
@@ -700,7 +700,7 @@
 
         setLauncherIcon (open) {
             this.toggleButton.setAttribute('aria-expanded', String(open));
-            this.toggleButton.setAttribute('aria-label', this.previewData?.labels?.[open ? 'closeChat' : 'openChat'] || 'libredesk');
+            this.toggleButton.setAttribute('aria-label', this.previewData?.labels?.[open ? 'closeChat' : 'openChat'] || this.config.brandName || this.widgetSettings?.brand_name || '在线客服');
             const hidden = (deg) => this.reducedMotion ? 'none' : `rotate(${deg}deg) scale(0.9)`;
             if (this.defaultIcon) {
                 this.defaultIcon.style.opacity = open ? '0' : '1';

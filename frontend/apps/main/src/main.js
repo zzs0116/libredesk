@@ -5,6 +5,7 @@ import { useAppSettingsStore } from './stores/appSettings'
 import router from './router'
 import mitt from 'mitt'
 import api from './api'
+import { setActiveLocale, setActiveTranslator } from '@shared-ui/utils/locale.js'
 import '@shared-ui/assets/styles/main.scss'
 import '@shared-ui/utils/string.js'
 import Root from './Root.vue'
@@ -20,6 +21,8 @@ async function initApp () {
   const config = (await api.getConfig()).data.data
   const emitter = mitt()
   const lang = config['app.lang'] || 'en-US'
+  setActiveLocale(lang)
+  document.documentElement.lang = lang
   const langMessages = await api.getLanguage(lang)
 
   // Set favicon.
@@ -37,6 +40,7 @@ async function initApp () {
   }
 
   const i18n = initI18n(i18nConfig)
+  setActiveTranslator((key) => i18n.global.t(key))
   const app = createApp(Root)
   const pinia = createPinia()
   app.use(pinia)

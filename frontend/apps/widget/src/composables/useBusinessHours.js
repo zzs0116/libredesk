@@ -1,11 +1,12 @@
 import { format, isToday, isTomorrow, addDays, setHours, setMinutes } from 'date-fns'
 import { useI18n } from 'vue-i18n'
+import { getDateFnsLocale, isChineseLocale } from '@shared-ui/utils/locale.js'
 
 /**
  * Business hours composable providing generic business hours utilities.
  */
 export function useBusinessHours () {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
 
   function getBusinessHoursById (businessHoursId, businessHoursList) {
     if (!businessHoursId || !businessHoursList) {
@@ -140,14 +141,18 @@ export function useBusinessHours () {
       return ''
     }
 
+    const dfLocale = getDateFnsLocale(locale.value)
+    const isZh = isChineseLocale(locale.value)
+    const timeStr = format(nextWorkingTime, isZh ? 'HH:mm' : 'h:mm a', { locale: dfLocale })
+
     if (isToday(nextWorkingTime)) {
-      return t('globals.messages.backTodayAt', { time: format(nextWorkingTime, 'h:mm a') })
+      return t('globals.messages.backTodayAt', { time: timeStr })
     } else if (isTomorrow(nextWorkingTime)) {
-      return t('globals.messages.backTomorrowAt', { time: format(nextWorkingTime, 'h:mm a') })
+      return t('globals.messages.backTomorrowAt', { time: timeStr })
     } else {
       return t('globals.messages.backOnDayAt', {
-        day: format(nextWorkingTime, 'EEEE'),
-        time: format(nextWorkingTime, 'h:mm a')
+        day: format(nextWorkingTime, isZh ? 'EEE' : 'EEEE', { locale: dfLocale }),
+        time: timeStr
       })
     }
   }

@@ -17,7 +17,7 @@
           <Button type="button" variant="ghost" size="sm" :class="FILTER_TRIGGER_CLASS">
             <div class="min-w-0 truncate">
               <span class="mr-1 tabular-nums">{{ conversationStore.conversations.total }}</span>
-              <span>{{ conversationStore.getListStatus }}</span>
+              <span>{{ localizeStatus(conversationStore.getListStatus, t) }}</span>
             </div>
             <ChevronDown class="size-3.5 shrink-0 opacity-50" aria-hidden="true" />
           </Button>
@@ -28,7 +28,7 @@
             :key="status.value"
             @click="handleStatusChange(status)"
           >
-            {{ status.label }}
+            {{ localizeStatus(status.label, t) }}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -166,6 +166,7 @@ import {
 } from '@shared-ui/components/ui/dropdown-menu'
 import { SidebarTrigger } from '@shared-ui/components/ui/sidebar'
 import { useConversationStore } from '@/stores/conversation'
+import { localizeStatus } from '@/utils/localizedDefaults'
 import { useTeamStore } from '@/stores/team'
 import { useBulkActionPermissions } from '@/composables/useBulkActionPermissions'
 import EmptyList from '@/features/conversation/list/ConversationEmptyList.vue'

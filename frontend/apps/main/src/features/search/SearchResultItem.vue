@@ -20,10 +20,10 @@
         </div>
         <time
           :datetime="timestamp"
-          :title="format(new Date(timestamp), 'MMM d, yyyy HH:mm')"
+          :title="formattedTimestamp"
           class="text-xs text-muted-foreground whitespace-nowrap tabular-nums shrink-0"
         >
-          {{ getRelativeTime(timestamp) }}
+          {{ getRelativeTime(timestamp, undefined, locale) }}
         </time>
       </div>
 
@@ -46,10 +46,12 @@
       <div
         class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground"
       >
-        <Badge v-if="status" variant="outline" class="font-normal">{{ status }}</Badge>
+        <Badge v-if="status" variant="outline" class="font-normal">{{
+          localizeStatus(status, t)
+        }}</Badge>
         <span v-if="item.priority" class="inline-flex items-center gap-1">
           <PriorityMarker :priority="item.priority" />
-          {{ item.priority }}
+          {{ localizePriority(item.priority, t) }}
         </span>
         <span class="tabular-nums">#{{ referenceNumber }}</span>
         <span v-if="item.inbox_name" class="inline-flex items-center gap-1.5 min-w-0">
@@ -88,10 +90,12 @@ import { computed } from 'vue'
 import { format } from 'date-fns'
 import { Mail, Tag, UserRound, UsersRound } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
+import { getDateFnsLocale, isChineseLocale } from '@shared-ui/utils/locale.js'
 import { Avatar, AvatarFallback, AvatarImage } from '@shared-ui/components/ui/avatar'
 import { Badge } from '@shared-ui/components/ui/badge'
 import { getRelativeTime } from '@shared-ui/utils/datetime.js'
 import PriorityMarker from '@main/features/conversation/PriorityMarker.vue'
+import { localizePriority, localizeStatus } from '@main/utils/localizedDefaults'
 import { CHANNEL_ICONS } from '@main/constants/channelIcons.js'
 import HighlightedText from './HighlightedText.vue'
 
@@ -103,7 +107,15 @@ const props = defineProps({
   term: { type: String, default: '' }
 })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+
+const formattedTimestamp = computed(() =>
+  format(
+    new Date(timestamp.value),
+    isChineseLocale(locale.value) ? 'yyyy年M月d日 HH:mm' : 'MMM d, yyyy HH:mm',
+    { locale: getDateFnsLocale(locale.value) }
+  )
+)
 
 const fullName = (person) => [person?.first_name, person?.last_name].filter(Boolean).join(' ')
 const initials = (name) => (name || '?').substring(0, 2).toUpperCase()

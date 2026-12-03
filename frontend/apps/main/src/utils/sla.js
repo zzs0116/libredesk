@@ -1,16 +1,25 @@
 import { differenceInMinutes } from 'date-fns'
 import { getRelativeTime } from '@shared-ui/utils/datetime'
+import { getActiveLocale, isChineseLocale } from '@shared-ui/utils/locale'
+
+function formatShortMinutes (minutes, lang) {
+    if (isChineseLocale(lang)) {
+        return minutes < 60 ? `${minutes}分钟` : `${Math.floor(minutes / 60)}小时`
+    }
+    return minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h`
+}
 
 /**
  * Calculates the SLA (Service Level Agreement) status based on the due date.
  *
  * @param {string} dueAt - The due date and time in ISO format.
  * @param {string} actualAt - The actual date and time in ISO format.
+ * @param {string} [lang] - Active locale code.
  * @returns {Object} An object containing the SLA status and the remaining or overdue time.
  * @returns {string} return.status - The SLA status, either 'remaining' or 'overdue'.
  * @returns {string} return.value - The remaining or overdue time in minutes, hours, or days.
  */
-export function calculateSla (dueAt, actualAt) {
+export function calculateSla (dueAt, actualAt, lang = getActiveLocale()) {
     const compareTime = actualAt ? new Date(actualAt) : new Date()
     const dueTime = new Date(dueAt)
     // Difference in minutes will be negative if overdue, positive if remaining.
@@ -21,12 +30,12 @@ export function calculateSla (dueAt, actualAt) {
         if (diffInMinutes >= 2880) {
             return {
                 status: 'remaining',
-                value: getRelativeTime(compareTime, dueTime)
+                value: getRelativeTime(compareTime, dueTime, lang)
             }
         }
         return {
             status: 'remaining',
-            value: diffInMinutes < 60 ? `${diffInMinutes}m` : `${Math.floor(diffInMinutes / 60)}h`
+            value: formatShortMinutes(diffInMinutes, lang)
         }
     }
 
@@ -39,11 +48,11 @@ export function calculateSla (dueAt, actualAt) {
     if (overdueMins >= 2880) {
         return {
             status,
-            value: diffInMinutes < 0 ? getRelativeTime(dueTime, compareTime) : getRelativeTime(compareTime, dueTime)
+            value: diffInMinutes < 0 ? getRelativeTime(dueTime, compareTime, lang) : getRelativeTime(compareTime, dueTime, lang)
         }
     }
     return {
         status,
-        value: overdueMins < 60 ? `${overdueMins}m` : `${Math.floor(overdueMins / 60)}h`
+        value: formatShortMinutes(overdueMins, lang)
     }
 }

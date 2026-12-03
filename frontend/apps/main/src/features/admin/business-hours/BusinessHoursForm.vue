@@ -64,7 +64,9 @@
                   :checked="!!selectedDays[day]"
                   @update:checked="handleDayToggle(day, $event)"
                 />
-                <Label :id="`${day}-label`" :for="day" class="font-medium">{{ day }}</Label>
+                <Label :id="`${day}-label`" :for="day" class="font-medium">{{
+                  formatWeekday(day, locale)
+                }}</Label>
               </div>
               <div
                 class="grid min-w-0 max-w-56 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2"
@@ -151,13 +153,21 @@
                   <CalendarIcon class="mr-2 h-4 w-4" />
                   {{
                     holidayDate && !isNaN(new Date(holidayDate).getTime())
-                      ? format(new Date(holidayDate), 'MMMM dd, yyyy')
+                      ? format(
+                          new Date(holidayDate),
+                          isChineseLocale(locale) ? 'yyyy年M月d日' : 'MMMM dd, yyyy',
+                          { locale: getDateFnsLocale(locale) }
+                        )
                       : t('globals.terms.pickDate')
                   }}
                 </Button>
               </PopoverTrigger>
               <PopoverContent class="w-auto p-0">
-                <Calendar v-model="holidayDate" @update:model-value="datePickerOpen = false" />
+                <Calendar
+                  v-model="holidayDate"
+                  :locale="locale"
+                  @update:model-value="datePickerOpen = false"
+                />
               </PopoverContent>
             </Popover>
           </div>
@@ -196,6 +206,7 @@ import TimeField from '@shared-ui/components/TimeField.vue'
 import { Popover, PopoverContent, PopoverTrigger } from '@shared-ui/components/ui/popover/index.js'
 import { cn } from '@shared-ui/lib/utils.js'
 import { format } from 'date-fns'
+import { formatWeekday, getDateFnsLocale, isChineseLocale } from '@shared-ui/utils/locale.js'
 import { WEEKDAYS } from '@main/constants/date.js'
 import { Calendar as CalendarIcon } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
@@ -248,7 +259,7 @@ const hours = ref({})
 const openHolidayForm = ref(false)
 const datePickerOpen = ref(false)
 const holidayNameRef = ref(null)
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 watch(openHolidayForm, (isOpen) => {
   if (isOpen) {

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { ArrowUpDown, CheckSquare, CircleDot, Filter } from 'lucide-vue-next'
 import { useConversationStore } from '@main/stores/conversation'
 import { useBulkActionPermissions } from '@main/composables/useBulkActionPermissions'
+import { localizeStatus } from '@main/utils/localizedDefaults'
 import { SECTIONS } from '../sections'
 
 const SORT_FIELDS = [
@@ -44,13 +45,17 @@ export function useListCommands() {
         },
         ...conversationStore.statusOptions
           .filter((status) => status.label !== conversationStore.getListStatus)
-          .map((status) => ({
-            id: `list.status.${status.value}`,
-            label: status.label,
-            parent: 'list.status',
-            icon: CircleDot,
-            run: () => conversationStore.setListStatus(status.label)
-          }))
+          .map((status) => {
+            const displayLabel = localizeStatus(status.label, t)
+            return {
+              id: `list.status.${status.value}`,
+              label: displayLabel,
+              keywords: displayLabel !== status.label ? [status.label] : undefined,
+              parent: 'list.status',
+              icon: CircleDot,
+              run: () => conversationStore.setListStatus(status.label)
+            }
+          })
       )
     }
 

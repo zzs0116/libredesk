@@ -33,7 +33,7 @@
         <!-- Others -->
         <PriorityMarker v-else-if="type === 'priority'" :priority="item.label" :tooltip="false" />
         <span v-else-if="item.emoji">{{ item.emoji }}</span>
-        <span>{{ item.label }}</span>
+        <span>{{ item.displayLabel || item.label }}</span>
         <span v-if="isCurrentUser(item)" class="text-muted-foreground text-xs"
           >({{ t('globals.terms.you') }})</span
         >
@@ -65,7 +65,7 @@
             :tooltip="false"
           />
           <span v-else-if="selected.emoji" class="shrink-0">{{ selected.emoji }}</span>
-          <span class="truncate">{{ selected.label }}</span>
+          <span class="truncate">{{ selected.displayLabel || selected.label }}</span>
           <span v-if="isCurrentUser(selected)" class="text-muted-foreground text-xs shrink-0"
             >({{ t('globals.terms.you') }})</span
           >

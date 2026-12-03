@@ -28,7 +28,8 @@
           type="button"
           @click.prevent="onRemove(action)"
           class="p-2 text-muted-foreground hover:text-destructive focus:outline-none rounded-md transition-colors duration-150"
-          title="Remove action"
+          :title="t('macro.removeAction')"
+          :aria-label="t('macro.removeAction')"
         >
           <X size="14" />
         </button>
@@ -41,6 +42,7 @@
 import { X, Users, User, MessageSquare, Tags, Flag } from 'lucide-vue-next'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@shared-ui/components/ui/tooltip'
 import { useI18n } from 'vue-i18n'
+import { localizePriority, localizeStatus } from '@main/utils/localizedDefaults'
 
 defineProps({
   actions: {
@@ -66,10 +68,14 @@ const getIcon = (type) =>
   })[type]
 
 const getDisplayValue = (action) => {
-  if (action.display_value?.length) {
-    return action.display_value.join(', ')
+  const rawValues = action.display_value?.length ? action.display_value : action.value
+  if (action.type === 'set_status') {
+    return rawValues.map((v) => localizeStatus(v, t)).join(', ')
   }
-  return action.value.join(', ')
+  if (action.type === 'set_priority') {
+    return rawValues.map((v) => localizePriority(v, t)).join(', ')
+  }
+  return rawValues.join(', ')
 }
 
 const getTooltip = (action) => {

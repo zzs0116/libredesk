@@ -25,7 +25,7 @@
 
       <dt class="sidebar-label">{{ $t('globals.terms.initiatedAt') }}</dt>
       <dd :class="INFO_VALUE_CLASS">
-        {{ conversation.created_at ? format(conversation.created_at, 'PPpp') : '-' }}
+        {{ formatInfoDate(conversation.created_at) }}
       </dd>
 
       <dt class="sidebar-label flex flex-wrap items-center gap-1.5">
@@ -38,7 +38,7 @@
         />
       </dt>
       <dd :class="INFO_VALUE_CLASS">
-        {{ conversation.first_reply_at ? format(conversation.first_reply_at, 'PPpp') : '-' }}
+        {{ formatInfoDate(conversation.first_reply_at) }}
       </dd>
 
       <dt class="sidebar-label flex flex-wrap items-center gap-1.5">
@@ -51,7 +51,7 @@
         />
       </dt>
       <dd :class="INFO_VALUE_CLASS">
-        {{ conversation.resolved_at ? format(conversation.resolved_at, 'PPpp') : '-' }}
+        {{ formatInfoDate(conversation.resolved_at) }}
       </dd>
 
       <dt class="sidebar-label flex flex-wrap items-center gap-1.5">
@@ -64,12 +64,12 @@
         />
       </dt>
       <dd :class="INFO_VALUE_CLASS">
-        {{ conversation.last_reply_at ? format(conversation.last_reply_at, 'PPpp') : '-' }}
+        {{ formatInfoDate(conversation.last_reply_at) }}
       </dd>
 
       <template v-if="conversation.closed_at">
         <dt class="sidebar-label">{{ $t('globals.terms.closedAt') }}</dt>
-        <dd :class="INFO_VALUE_CLASS">{{ format(conversation.closed_at, 'PPpp') }}</dd>
+        <dd :class="INFO_VALUE_CLASS">{{ formatInfoDate(conversation.closed_at) }}</dd>
       </template>
 
       <template v-if="conversation.sla_policy_name">
@@ -131,6 +131,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { format } from 'date-fns'
+import { getDateFnsLocale, isChineseLocale } from '@shared-ui/utils/locale.js'
 import { Mail } from 'lucide-vue-next'
 import { CHANNEL_ICONS } from '@main/constants/channelIcons.js'
 import SlaBadge from '@/features/sla/SlaBadge.vue'
@@ -148,7 +149,13 @@ const INFO_GRID_CLASS = 'grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-star
 const INFO_VALUE_CLASS = 'sidebar-value min-w-0 text-right [overflow-wrap:anywhere]'
 
 const emitter = useEmitter()
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const formatInfoDate = (value) => {
+  if (!value) return '-'
+  return format(value, isChineseLocale(locale.value) ? 'yyyy年M月d日 HH:mm' : 'PPpp', {
+    locale: getDateFnsLocale(locale.value)
+  })
+}
 const customAttributeStore = useCustomAttributeStore()
 const conversationStore = useConversationStore()
 const conversation = computed(() => conversationStore.current)

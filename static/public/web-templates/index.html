@@ -1,6 +1,6 @@
 {{ define "header" }}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ L.T "_.code" }}">
 <head>
 	<meta charset="utf-8" />	
 	<title>{{ .Data.Title }} - {{ SiteName }}</title>
@@ -34,7 +34,8 @@
 {{ define "footer" }}
 	</div>
 	<footer class="container">
-		Powered by <a target="_blank" rel="noreferrer" href="https://libredesk.io/">libredesk</a>
+		{{ $brand := SiteName }}{{ if eq $brand "" }}{{ $brand = "OKAI" }}{{ end }}
+		{{ L.Ts "email.footer.poweredBy" "brand" $brand }}
 		{{ template "source-link" }}
 	</footer>
 </body>

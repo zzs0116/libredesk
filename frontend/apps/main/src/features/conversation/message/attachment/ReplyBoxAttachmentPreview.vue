@@ -32,7 +32,8 @@
           type="button"
           @click.prevent="onDelete(attachment.uuid)"
           class="text-muted-foreground hover:text-destructive focus:outline-none rounded-md transition-colors duration-150"
-          title="Remove attachment"
+          :title="t('conversation.removeAttachment')"
+          :aria-label="t('conversation.removeAttachment')"
         >
           <X size="14" />
         </button>
@@ -43,10 +44,13 @@
 
 <script setup>
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { formatBytes } from '@shared-ui/utils/file'
 import { X, Paperclip as PaperclipIcon } from 'lucide-vue-next'
 import { DotLoader } from '@shared-ui/components/ui/loader'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@shared-ui/components/ui/tooltip'
+
+const { t } = useI18n()
 
 const props = defineProps({
   attachments: {

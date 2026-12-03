@@ -37,4 +37,25 @@ describe('calculateSla', () => {
     expect(calculateSla('2026-10-15T12:00:00Z', '2027-11-18T12:00:00Z'))
       .toEqual({ status: 'overdue', value: '1y' })
   })
+
+  test('formats remaining and overdue durations in Chinese when zh-CN locale is provided', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-10-15T12:00:00Z'))
+    expect(calculateSla('2026-10-15T12:30:00Z', undefined, 'zh-CN')).toEqual({
+      status: 'remaining',
+      value: '30分钟'
+    })
+    expect(calculateSla('2026-10-16T12:00:00Z', undefined, 'zh-CN')).toEqual({
+      status: 'remaining',
+      value: '24小时'
+    })
+    expect(calculateSla('2026-10-13T12:00:00Z', undefined, 'zh-CN')).toEqual({
+      status: 'overdue',
+      value: '2天'
+    })
+    expect(calculateSla('2026-08-15T12:00:00Z', undefined, 'zh-CN')).toEqual({
+      status: 'overdue',
+      value: '2个月'
+    })
+  })
 })

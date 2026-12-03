@@ -7,6 +7,7 @@ import { useTeamStore } from '@main/stores/team'
 import { useTagStore } from '@main/stores/tag'
 import { useBulkActions } from '@main/composables/useBulkActions'
 import { permissions as perms } from '@main/constants/permissions'
+import { localizeStatus } from '@main/utils/localizedDefaults'
 import { SECTIONS } from '../sections'
 
 export function useBulkCommands() {
@@ -31,13 +32,17 @@ export function useBulkCommands() {
         permission: perms.CONVERSATIONS_UPDATE_STATUS,
         group: true
       },
-      ...conversationStore.statusOptionsNoSnooze.map((status) => ({
-        id: `bulk.status.${status.value}`,
-        label: status.label,
-        parent: 'bulk.status',
-        icon: CircleDot,
-        run: () => bulkUpdateStatus(status.label)
-      })),
+      ...conversationStore.statusOptionsNoSnooze.map((status) => {
+        const displayLabel = localizeStatus(status.label, t)
+        return {
+          id: `bulk.status.${status.value}`,
+          label: displayLabel,
+          keywords: displayLabel !== status.label ? [status.label] : undefined,
+          parent: 'bulk.status',
+          icon: CircleDot,
+          run: () => bulkUpdateStatus(status.label)
+        }
+      }),
       {
         id: 'bulk.assign-agent',
         label: t('actions.assignAgent'),

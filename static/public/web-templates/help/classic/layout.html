@@ -56,7 +56,8 @@
                 {{ range .Data.HelpCenter.Theme.SocialLinks }}<a href="{{ .URL }}" target="_blank" rel="noreferrer" aria-label="{{ .Platform }}">{{ template "hc-social-icon" .Platform }}</a>{{ end }}
             </div>
             {{ end }}
-            <p class="hc-footer-powered">{{ $.L.T "helpCenter.poweredBy" }} <a target="_blank" rel="noreferrer" href="https://libredesk.io/">libredesk</a></p>
+            {{ $brand := SiteName }}{{ if eq $brand "" }}{{ $brand = "OKAI" }}{{ end }}
+            <p class="hc-footer-powered">{{ $.L.Ts "email.footer.poweredBy" "brand" $brand }}</p>
             {{ template "source-link" .L }}
         </div>
     </footer>

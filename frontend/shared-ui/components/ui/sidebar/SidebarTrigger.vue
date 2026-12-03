@@ -1,4 +1,5 @@
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { ViewVerticalIcon } from '@radix-icons/vue';
 import { cn } from '../../../lib/utils';
 import { Button } from '../button';
@@ -8,6 +9,7 @@ const props = defineProps({
   class: { type: null, required: false },
 });
 
+const { t } = useI18n();
 const { toggleSidebar } = useSidebar();
 </script>
 
@@ -20,6 +22,6 @@ const { toggleSidebar } = useSidebar();
     @click="toggleSidebar"
   >
     <ViewVerticalIcon />
-    <span class="sr-only">Toggle Sidebar</span>
+    <span class="sr-only">{{ t('globals.messages.toggleSidebar') }}</span>
   </Button>
 </template>

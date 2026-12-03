@@ -4,6 +4,7 @@ import { createI18n } from 'vue-i18n'
 import App from './App.vue'
 import api from './api/index.js'
 import { resolveLanguage } from './utils/language.js'
+import { setActiveLocale, setActiveTranslator } from '@shared-ui/utils/locale.js'
 import '@shared-ui/assets/styles/main.scss'
 
 async function initWidget () {
@@ -30,6 +31,8 @@ async function initWidget () {
         const browserLanguages = [navigator.language || navigator.languages?.[0] || '']
         const language = resolveLanguage(widgetConfig, hostLang, browserLanguages, availableCodes)
         const lang = language.locale
+        setActiveLocale(lang)
+        document.documentElement.lang = lang
 
         // Fetch language messages
         const langMessages = await api.getLanguage(lang)
@@ -45,6 +48,7 @@ async function initWidget () {
         }
 
         const i18n = createI18n(i18nConfig)
+        setActiveTranslator((key) => i18n.global.t(key))
         const app = createApp(App)
         const pinia = createPinia()
 

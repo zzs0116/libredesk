@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"html/template"
+	"maps"
 	"strings"
 	"sync"
 	texttemplate "text/template"
@@ -191,6 +192,15 @@ func (m *Manager) getByName(name string) (models.Template, error) {
 func (m *Manager) Reload(webTpls, tpls *template.Template, funcMap template.FuncMap) error {
 	m.mutex.Lock()
 	defer m.mutex.Unlock()
+	mergedFuncs := maps.Clone(funcMap)
+	if mergedFuncs == nil {
+		mergedFuncs = make(template.FuncMap)
+	}
+	// 兜底注入 i18n 翻译函数，确保系统与通知邮件模板均可调用 L.T / L.Ts。
+	if _, ok := mergedFuncs["L"]; !ok && m.i18n != nil {
+		i18nMgr := m.i18n
+		mergedFuncs["L"] = func() any { return i18nMgr }
+	}
 	var notificationTpls *template.Template
 	if tpls != nil {
 		var err error
@@ -202,7 +212,7 @@ func (m *Manager) Reload(webTpls, tpls *template.Template, funcMap template.Func
 	m.webTpls = webTpls
 	m.tpls = tpls
 	m.notificationTpls = notificationTpls
-	m.funcMap = funcMap
+	m.funcMap = mergedFuncs
 	return nil
 }
 

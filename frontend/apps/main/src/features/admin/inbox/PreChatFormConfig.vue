@@ -171,12 +171,18 @@
 </template>
 
 <script>
-export const getDefaultPrechatFields = () => [
+import { translateActive } from '@shared-ui/utils/locale.js'
+
+export const getDefaultPrechatFields = (t) => [
   {
     key: 'name',
     type: 'text',
-    label: 'Full name',
-    placeholder: 'Enter your name',
+    label: t
+      ? t('admin.inbox.livechat.prechatForm.defaultFields.fullName')
+      : translateActive('admin.inbox.livechat.prechatForm.defaultFields.fullName', 'Full name'),
+    placeholder: t
+      ? t('admin.inbox.livechat.prechatForm.defaultFields.enterYourName')
+      : translateActive('admin.inbox.livechat.prechatForm.defaultFields.enterYourName', 'Enter your name'),
     required: true,
     enabled: true,
     order: 1,
@@ -185,7 +191,9 @@ export const getDefaultPrechatFields = () => [
   {
     key: 'email',
     type: 'email',
-    label: 'Email address',
+    label: t
+      ? t('admin.inbox.livechat.prechatForm.defaultFields.emailAddress')
+      : translateActive('admin.inbox.livechat.prechatForm.defaultFields.emailAddress', 'Email address'),
     placeholder: 'your@email.com',
     required: true,
     enabled: true,
@@ -195,7 +203,9 @@ export const getDefaultPrechatFields = () => [
   {
     key: 'phone',
     type: 'phone',
-    label: 'Phone number',
+    label: t
+      ? t('globals.terms.phoneNumber', 1)
+      : translateActive('globals.terms.phoneNumber', 'Phone number'),
     placeholder: '',
     required: false,
     enabled: false,

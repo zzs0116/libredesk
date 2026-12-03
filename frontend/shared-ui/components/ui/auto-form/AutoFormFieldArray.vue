@@ -1,6 +1,7 @@
 <script setup>
 import * as z from 'zod'
 import { computed, provide } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { PlusIcon, TrashIcon } from 'lucide-vue-next'
 import { FieldArray, FieldContextKey, useField } from 'vee-validate'
 import { beautifyObjectName, getBaseType } from './utils'
@@ -47,6 +48,7 @@ const itemShape = computed(() => {
   }
 })
 
+const { t } = useI18n()
 const fieldContext = useField(props.fieldName)
 provide(FieldContextKey, fieldContext)
 </script>
@@ -89,7 +91,7 @@ provide(FieldContextKey, fieldContext)
                 @click="push(null)"
               >
                 <PlusIcon class="mr-2" :size="16" />
-                Add
+                {{ t('globals.messages.add') }}
               </Button>
             </AccordionContent>
 

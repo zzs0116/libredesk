@@ -348,7 +348,7 @@ func (u *Manager) SetResetPasswordToken(id int) (string, error) {
 // ResetPassword sets a password for a given user's reset password token and returns the user ID.
 func (u *Manager) ResetPassword(token, password string) (int, error) {
 	if !IsStrongPassword(password) {
-		return 0, envelope.NewError(envelope.InputError, "Password is not strong enough, "+PasswordHint, nil)
+		return 0, envelope.NewError(envelope.InputError, u.i18n.Ts("user.passwordNotStrongEnough", "min", fmt.Sprintf("%d", minPassword), "max", fmt.Sprintf("%d", maxPassword)), nil)
 	}
 	passwordHash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {

@@ -35,7 +35,7 @@ export const codeGrammars = {
 }
 
 export const codeBlockLanguages = [
-  { value: null, label: 'Plain text' },
+  { value: null, label: 'Plain text', labelKey: 'editor.codeBlock.plainText' },
   { value: 'bash', label: 'Bash' },
   { value: 'css', label: 'CSS' },
   { value: 'diff', label: 'Diff' },

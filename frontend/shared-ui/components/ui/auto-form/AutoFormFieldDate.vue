@@ -1,4 +1,6 @@
 <script setup>
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { DateFormatter, getLocalTimeZone } from '@internationalized/date'
 import { CalendarIcon } from '@radix-icons/vue'
 import { beautifyObjectName } from './utils'
@@ -24,9 +26,14 @@ defineProps({
   disabled: { type: Boolean, required: false }
 })
 
-const df = new DateFormatter('en-US', {
-  dateStyle: 'long'
-})
+const { t, locale } = useI18n()
+
+const df = computed(
+  () =>
+    new DateFormatter(locale.value || 'en-US', {
+      dateStyle: 'long'
+    })
+)
 </script>
 
 <template>
@@ -53,12 +60,12 @@ const df = new DateFormatter('en-US', {
                   {{
                     slotProps.componentField.modelValue
                       ? df.format(slotProps.componentField.modelValue.toDate(getLocalTimeZone()))
-                      : 'Pick a date'
+                      : t('globals.terms.pickDate')
                   }}
                 </Button>
               </PopoverTrigger>
               <PopoverContent class="w-auto p-0">
-                <Calendar initial-focus v-bind="slotProps.componentField" />
+                <Calendar initial-focus :locale="locale" v-bind="slotProps.componentField" />
               </PopoverContent>
             </Popover>
           </div>

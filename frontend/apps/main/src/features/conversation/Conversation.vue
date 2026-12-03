@@ -48,7 +48,7 @@
               <span
                 class="rounded-md bg-primary px-2.5 py-1 text-xs lg:text-sm font-medium text-primary-foreground"
               >
-                {{ conversationStore.current?.status }}
+                {{ localizeStatus(conversationStore.current?.status, t) }}
               </span>
             </div>
           </DropdownMenuTrigger>
@@ -58,7 +58,7 @@
               :key="status.value"
               @click="handleUpdateStatus(status.label)"
             >
-              {{ status.label }}
+              {{ localizeStatus(status.label, t) }}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -114,6 +114,7 @@ import {
 } from '@shared-ui/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@shared-ui/components/ui/tooltip'
 import { formatMessageTimestamp } from '@shared-ui/utils/datetime.js'
+import { localizeStatus } from '@main/utils/localizedDefaults'
 import { Button } from '@shared-ui/components/ui/button'
 import MessageList from '@/features/conversation/message/MessageList.vue'
 import ReplyBox from './ReplyBox.vue'

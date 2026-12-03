@@ -25,6 +25,7 @@ import { hexToHSL, getContrastingHSL } from '@shared-ui/utils/color.js'
 import MainLayout from '@widget/layouts/MainLayout.vue'
 import { useHelpStore } from '@widget/store/help.js'
 import { useI18n } from 'vue-i18n'
+import { setActiveLocale } from '@shared-ui/utils/locale.js'
 import { useProactiveStore } from '@widget/store/proactive.js'
 import { useReplyPreviews } from '@widget/composables/useReplyPreviews.js'
 import { resolveLanguage } from '@widget/utils/language.js'
@@ -116,6 +117,8 @@ const setLanguage = async (requested) => {
       if (request !== languageRequest) return
       setLocaleMessage(language.locale, messages.data)
       locale.value = language.locale
+      setActiveLocale(language.locale)
+      document.documentElement.lang = language.locale
     }
     help.requestedLocale = language.requestedLocale
     help.fallbackLocale = language.locale

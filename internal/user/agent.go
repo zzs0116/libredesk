@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"strings"
 	"time"
 
@@ -134,7 +135,7 @@ func (u *Manager) UpdateAgent(id int, firstName, lastName, email string, roles [
 	// Set password?
 	if newPassword != "" {
 		if !IsStrongPassword(newPassword) {
-			return envelope.NewError(envelope.InputError, PasswordHint, nil)
+			return envelope.NewError(envelope.InputError, u.i18n.Ts("globals.messages.strongPassword", "min", fmt.Sprintf("%d", minPassword), "max", fmt.Sprintf("%d", maxPassword)), nil)
 		}
 		hashedPassword, err = bcrypt.GenerateFromPassword([]byte(newPassword), bcrypt.DefaultCost)
 		if err != nil {

@@ -31,7 +31,7 @@
               :value="JSON.stringify({ label: item.label, value: item.value })"
               @select="handleSelect"
             >
-              <slot name="item" :item="item">{{ item.label }}</slot>
+              <slot name="item" :item="item">{{ item.displayLabel || item.label }}</slot>
               <CheckIcon
                 :class="
                   cn('ml-auto h-4 w-4', String(value) === item.value ? 'opacity-100' : 'opacity-0')
@@ -122,7 +122,7 @@ const filteredItems = computed(() => {
   const term = searchTerm.value?.trim().toLowerCase()
   if (!term) return displayedItems.value
   return displayedItems.value.filter((item) =>
-    [item.label, item.calling_code]
+    [item.displayLabel, item.label, item.calling_code]
       .filter(Boolean)
       .some((field) => String(field).toLowerCase().includes(term))
   )
@@ -138,7 +138,9 @@ const selectedItem = computed(
     props.items.find((i) => i.value === value.value) ||
     (pickedItem.value?.value === value.value ? pickedItem.value : null)
 )
-const selectedLabel = computed(() => selectedItem.value?.label || props.defaultLabel)
+const selectedLabel = computed(
+  () => selectedItem.value?.displayLabel || selectedItem.value?.label || props.defaultLabel
+)
 
 watch(
   [value, () => props.items],

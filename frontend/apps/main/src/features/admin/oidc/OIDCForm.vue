@@ -29,7 +29,7 @@
                 <SelectGroup>
                   <SelectItem value="Google"> Google </SelectItem>
                   <SelectItem value="Microsoft"> Microsoft </SelectItem>
-                  <SelectItem value="Custom"> Custom </SelectItem>
+                  <SelectItem value="Custom"> {{ $t('globals.terms.custom') }} </SelectItem>
                 </SelectGroup>
               </SelectContent>
             </Select>

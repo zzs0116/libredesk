@@ -62,12 +62,12 @@
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectItem value="text"> Text </SelectItem>
-                  <SelectItem value="number"> Number </SelectItem>
-                  <SelectItem value="checkbox"> Checkbox </SelectItem>
-                  <SelectItem value="date"> Date </SelectItem>
-                  <SelectItem value="link"> Link </SelectItem>
-                  <SelectItem value="list"> List </SelectItem>
+                  <SelectItem value="text">{{ $t('admin.customAttributes.dataType.text') }}</SelectItem>
+                  <SelectItem value="number">{{ $t('admin.customAttributes.dataType.number') }}</SelectItem>
+                  <SelectItem value="checkbox">{{ $t('admin.customAttributes.dataType.checkbox') }}</SelectItem>
+                  <SelectItem value="date">{{ $t('globals.terms.date') }}</SelectItem>
+                  <SelectItem value="link">{{ $t('globals.terms.link', 1) }}</SelectItem>
+                  <SelectItem value="list">{{ $t('admin.customAttributes.dataType.list') }}</SelectItem>
                 </SelectGroup>
               </SelectContent>
             </Select>
@@ -118,8 +118,9 @@
             <Input type="text" v-bind="componentField" />
           </FormControl>
           <FormDescription>
-            {{ $t('admin.customAttributes.regex.description') }} e.g. ^[a-zA-Z]*$</FormDescription
-          >
+            {{ $t('admin.customAttributes.regex.description') }}
+            {{ $t('globals.messages.examplePrefix') }} ^[a-zA-Z]*$
+          </FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>

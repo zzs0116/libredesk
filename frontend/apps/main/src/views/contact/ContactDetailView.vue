@@ -98,7 +98,11 @@
             <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
               <CalendarIcon size="14" class="flex-shrink-0" />
               {{ $t('globals.terms.createdOn') }}
-              {{ contact.created_at ? format(new Date(contact.created_at), 'PPP') : 'N/A' }}
+              {{
+                contact.created_at
+                  ? format(new Date(contact.created_at), 'PPP', { locale: getDateFnsLocale(locale) })
+                  : $t('globals.terms.na')
+              }}
             </div>
           </div>
 
@@ -159,6 +163,7 @@ import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { format } from 'date-fns'
 import { useI18n } from 'vue-i18n'
+import { getDateFnsLocale } from '@shared-ui/utils/locale.js'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { AvatarUpload } from '@shared-ui/components/ui/avatar'
@@ -205,7 +210,7 @@ import { downloadBlobResponse, parseBlobError } from '@shared-ui/utils/file'
 import { CustomBreadcrumb } from '@shared-ui/components/ui/breadcrumb'
 import { Spinner } from '@shared-ui/components/ui/spinner'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const emitter = useEmitter()
 const route = useRoute()
 const router = useRouter()

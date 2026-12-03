@@ -21,7 +21,7 @@
         <FormItem>
           <FormLabel>{{ $t('globals.terms.name') }}</FormLabel>
           <FormControl>
-            <Input type="text" placeholder="My Webhook" v-bind="componentField" />
+            <Input type="text" :placeholder="t('admin.webhook.name.placeholder')" v-bind="componentField" />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -106,10 +106,9 @@
 </template>
 
 <script setup>
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
 import { Label } from '@shared-ui/components/ui/label'
 import FormGrid from '@shared-ui/components/FormGrid.vue'
-import { ref } from 'vue'
 import { Checkbox } from '@shared-ui/components/ui/checkbox'
 import { useI18n } from 'vue-i18n'
 import {
@@ -135,29 +134,29 @@ defineProps({
 const { t } = useI18n()
 const eventId = useId()
 
-const webhookEvents = ref([
+const webhookEvents = computed(() => [
   {
     name: t('globals.terms.conversation'),
     events: [
       {
         value: 'conversation.created',
-        label: 'Conversation created'
+        label: t('admin.webhook.events.conversationCreated')
       },
       {
         value: 'conversation.status_changed',
-        label: 'Conversation status changed'
+        label: t('admin.webhook.events.conversationStatusChanged')
       },
       {
         value: 'conversation.tags_changed',
-        label: 'Conversation tags changed'
+        label: t('admin.webhook.events.conversationTagsChanged')
       },
       {
         value: 'conversation.assigned',
-        label: 'Conversation assigned'
+        label: t('admin.webhook.events.conversationAssigned')
       },
       {
         value: 'conversation.unassigned',
-        label: 'Conversation unassigned'
+        label: t('admin.webhook.events.conversationUnassigned')
       }
     ]
   },
@@ -166,11 +165,11 @@ const webhookEvents = ref([
     events: [
       {
         value: 'message.created',
-        label: 'Message created'
+        label: t('admin.webhook.events.messageCreated')
       },
       {
         value: 'message.updated',
-        label: 'Message updated'
+        label: t('admin.webhook.events.messageUpdated')
       }
     ]
   }

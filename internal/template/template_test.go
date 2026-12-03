@@ -464,20 +464,122 @@ func TestBrokenNotificationTemplateDoesNotAffectLaterEmails(t *testing.T) {
 }
 
 func emailTemplateManager(t *testing.T) *Manager {
+	return emailTemplateManagerLocale(t, "en-US", "Support")
+}
+
+func emailTemplateManagerLocale(t *testing.T, locale, siteName string) *Manager {
 	t.Helper()
+	lang := testutil.NewI18nLocale(t, locale)
 	funcs := template.FuncMap{
 		"RootURL":  func() string { return "https://support.example.com" },
-		"SiteName": func() string { return "Support" },
+		"SiteName": func() string { return siteName },
 		"LogoURL":  func() string { return "" },
+		"L":        func() any { return lang },
 	}
 	layout, err := template.New("emails").Option("missingkey=error").Funcs(funcs).ParseFiles(
 		"../../static/email-templates/base.html", "../../static/email-templates/welcome.html", "../../static/email-templates/reset-password.html")
 	if err != nil {
 		t.Fatal(err)
 	}
-	m := &Manager{}
+	m := &Manager{i18n: lang}
 	if err := m.Reload(nil /** webTpls **/, layout, funcs); err != nil {
 		t.Fatal(err)
 	}
 	return m
+}
+
+func TestSystemEmailTemplatesI18n(t *testing.T) {
+	tests := []struct {
+		name              string
+		locale            string
+		siteName          string
+		wantLangAttr      string
+		wantWelcomeTitle  string
+		wantWelcomeBtn    string
+		wantResetTitle    string
+		wantResetBtn      string
+		wantFooterPowered string
+	}{
+		{
+			name:              "en-US with site name",
+			locale:            "en-US",
+			siteName:          "Acme Support",
+			wantLangAttr:      `<html lang="en-US">`,
+			wantWelcomeTitle:  "Welcome to Acme Support",
+			wantWelcomeBtn:    "Set your password",
+			wantResetTitle:    "Reset your password",
+			wantResetBtn:      "Reset password",
+			wantFooterPowered: "Powered by Acme Support",
+		},
+		{
+			name:              "en-US fallback brand",
+			locale:            "en-US",
+			siteName:          "",
+			wantLangAttr:      `<html lang="en-US">`,
+			wantWelcomeTitle:  "Welcome to OKAI",
+			wantWelcomeBtn:    "Set your password",
+			wantResetTitle:    "Reset your password",
+			wantResetBtn:      "Reset password",
+			wantFooterPowered: "Powered by OKAI",
+		},
+		{
+			name:              "zh-CN with site name",
+			locale:            "zh-CN",
+			siteName:          "星云客服",
+			wantLangAttr:      `<html lang="zh-CN">`,
+			wantWelcomeTitle:  "欢迎使用 星云客服",
+			wantWelcomeBtn:    "设置密码",
+			wantResetTitle:    "重置您的密码",
+			wantResetBtn:      "重置密码",
+			wantFooterPowered: "由 星云客服 提供支持",
+		},
+		{
+			name:              "zh-CN fallback brand",
+			locale:            "zh-CN",
+			siteName:          "",
+			wantLangAttr:      `<html lang="zh-CN">`,
+			wantWelcomeTitle:  "欢迎使用 OKAI",
+			wantWelcomeBtn:    "设置密码",
+			wantResetTitle:    "重置您的密码",
+			wantResetBtn:      "重置密码",
+			wantFooterPowered: "由 OKAI 提供支持",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			m := emailTemplateManagerLocale(t, tc.locale, tc.siteName)
+
+			welcomeHTML, err := m.RenderInMemoryTemplate(TmplWelcome, map[string]any{
+				"Email":      "agent@example.com",
+				"ResetToken": "tok-123",
+			})
+			if err != nil {
+				t.Fatalf("render welcome: %v", err)
+			}
+			for _, want := range []string{tc.wantLangAttr, tc.wantWelcomeTitle, tc.wantWelcomeBtn, tc.wantFooterPowered, "agent@example.com", "https://support.example.com/set-password?token=tok-123"} {
+				if !strings.Contains(welcomeHTML, want) {
+					t.Errorf("welcome email missing %q:\n%s", want, welcomeHTML)
+				}
+			}
+			if strings.Contains(strings.ToLower(welcomeHTML), "libredesk") {
+				t.Errorf("welcome email still contains libredesk branding:\n%s", welcomeHTML)
+			}
+
+			resetHTML, err := m.RenderInMemoryTemplate(TmplResetPassword, map[string]any{
+				"ResetToken": "tok-456",
+			})
+			if err != nil {
+				t.Fatalf("render reset-password: %v", err)
+			}
+			for _, want := range []string{tc.wantLangAttr, tc.wantResetTitle, tc.wantResetBtn, tc.wantFooterPowered, "https://support.example.com/set-password?token=tok-456"} {
+				if !strings.Contains(resetHTML, want) {
+					t.Errorf("reset-password email missing %q:\n%s", want, resetHTML)
+				}
+			}
+			if strings.Contains(strings.ToLower(resetHTML), "libredesk") {
+				t.Errorf("reset-password email still contains libredesk branding:\n%s", resetHTML)
+			}
+		})
+	}
 }

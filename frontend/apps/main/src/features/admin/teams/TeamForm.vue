@@ -13,7 +13,13 @@
             {{ componentField.modelValue }}
           </Button>
           <div v-if="isEmojiPickerVisible" class="absolute z-10 mt-2">
-            <EmojiPicker :native="true" @select="onSelectEmoji" class="w-[300px]" />
+            <EmojiPicker
+              :native="true"
+              :static-texts="emojiPickerLocale.staticTexts"
+              :group-names="emojiPickerLocale.groupNames"
+              @select="onSelectEmoji"
+              class="w-[300px]"
+            />
           </div>
         </FormControl>
         <FormMessage />
@@ -170,13 +176,15 @@ import { useSlaStore } from '@main/stores/sla.js'
 import { timeZones } from '@main/constants/timezones.js'
 import api from '@main/api/index.js'
 import { useI18n } from 'vue-i18n'
+import { getEmojiPickerLocale } from '@shared-ui/utils/emojiPickerLocale.js'
 
 const EmojiPicker = defineAsyncComponent(async () => {
   const [mod] = await Promise.all([import('vue3-emoji-picker'), import('vue3-emoji-picker/css')])
   return mod.default
 })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const emojiPickerLocale = computed(() => getEmojiPickerLocale(locale.value))
 const emitter = useEmitter()
 const slaStore = useSlaStore()
 const assignmentTypes = computed(() => [

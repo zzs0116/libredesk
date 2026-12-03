@@ -831,7 +831,7 @@ func (m *Manager) AfterMessageInsert(message *models.Message, inlineUUIDs []stri
 		// Hide CSAT message content as it contains a public link to the survey.
 		lastMessage := message.TextContent
 		if message.HasCSAT() {
-			lastMessage = "Please rate your experience with us"
+			lastMessage = m.i18n.T("conversation.csatSummary")
 		}
 
 		// HTML2Text drops <img> tags, so image-only messages have empty text. Fall back to a media-type preview.
@@ -972,36 +972,64 @@ func (m *Manager) getConversationUUIDFromMessageUUID(uuid string) (string, error
 
 // getMessageActivityContent generates activity content based on the activity type.
 func (m *Manager) getMessageActivityContent(activityType, newValue, actorName string) (string, error) {
-	var content = ""
 	switch activityType {
 	case models.ActivityAssignedUserChange:
-		content = fmt.Sprintf("Assigned to %s by %s", newValue, actorName)
+		return m.i18n.Ts("conversation.activity.assignedUser", "assignee", newValue, "actor", actorName), nil
 	case models.ActivityAssignedTeamChange:
-		content = fmt.Sprintf("Assigned to %s team by %s", newValue, actorName)
+		return m.i18n.Ts("conversation.activity.assignedTeam", "team", newValue, "actor", actorName), nil
 	case models.ActivityAssigneeUserRemoved:
-		content = fmt.Sprintf("%s removed %s as assignee", actorName, newValue)
+		return m.i18n.Ts("conversation.activity.assigneeRemoved", "actor", actorName, "assignee", newValue), nil
 	case models.ActivitySelfAssign:
-		content = fmt.Sprintf("%s self-assigned this conversation", actorName)
+		return m.i18n.Ts("conversation.activity.selfAssign", "actor", actorName), nil
 	case models.ActivitySelfUnassign:
-		content = fmt.Sprintf("%s unassigned themselves", actorName)
+		return m.i18n.Ts("conversation.activity.selfUnassign", "actor", actorName), nil
 	case models.ActivityPriorityChange:
-		content = fmt.Sprintf("%s set priority to %s", actorName, newValue)
+		return m.i18n.Ts("conversation.activity.priorityChanged", "actor", actorName, "priority", m.localizePriority(newValue)), nil
 	case models.ActivityStatusChange:
-		content = fmt.Sprintf("%s marked the conversation as %s", actorName, newValue)
+		return m.i18n.Ts("conversation.activity.statusChanged", "actor", actorName, "status", m.localizeStatus(newValue)), nil
 	case models.ActivityTagAdded:
-		content = fmt.Sprintf("%s added tag %s", actorName, newValue)
+		return m.i18n.Ts("conversation.activity.tagAdded", "actor", actorName, "tag", newValue), nil
 	case models.ActivityTagRemoved:
-		content = fmt.Sprintf("%s removed tag %s", actorName, newValue)
+		return m.i18n.Ts("conversation.activity.tagRemoved", "actor", actorName, "tag", newValue), nil
 	case models.ActivitySLASet:
-		content = fmt.Sprintf("%s set %s SLA policy", actorName, newValue)
+		return m.i18n.Ts("conversation.activity.slaSet", "actor", actorName, "sla", newValue), nil
 	case models.ActivityParticipantAdded:
-		content = fmt.Sprintf("%s joined the conversation", newValue)
+		return m.i18n.Ts("conversation.activity.participantAdded", "participant", newValue), nil
 	case models.ActivityCSATNotSent:
-		content = m.i18n.T("conversation.whatsapp.csatNotSent")
+		return m.i18n.T("conversation.whatsapp.csatNotSent"), nil
 	default:
 		return "", fmt.Errorf("invalid activity type %s", activityType)
 	}
-	return content, nil
+}
+
+// localizeStatus maps built-in conversation status names to localized labels while preserving custom names.
+func (m *Manager) localizeStatus(status string) string {
+	switch status {
+	case models.StatusOpen:
+		return m.i18n.T("globals.terms.open")
+	case models.StatusSnoozed:
+		return m.i18n.T("globals.terms.snoozed")
+	case models.StatusResolved:
+		return m.i18n.T("globals.terms.resolved")
+	case models.StatusClosed:
+		return m.i18n.T("globals.terms.closed")
+	default:
+		return status
+	}
+}
+
+// localizePriority maps built-in conversation priority names to localized labels while preserving custom names.
+func (m *Manager) localizePriority(priority string) string {
+	switch priority {
+	case "Low":
+		return m.i18n.T("globals.terms.low")
+	case "Medium":
+		return m.i18n.T("globals.terms.medium")
+	case "High":
+		return m.i18n.T("globals.terms.high")
+	default:
+		return priority
+	}
 }
 
 // ProcessIncomingMessage handles the insertion of an incoming message and

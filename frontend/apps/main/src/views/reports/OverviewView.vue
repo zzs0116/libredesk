@@ -296,7 +296,7 @@ import { useI18n } from 'vue-i18n'
 import api from '@main/api'
 
 const emitter = useEmitter()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const isLoading = ref(false)
 const lastUpdate = ref(new Date())
 const rangeOptions = [7, 30, 90]
@@ -391,19 +391,19 @@ const formatPercent = (value) => {
 
 const formatCompactNumber = (value) => {
   if (!value || value < 1000) return value
-  return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(
+  return new Intl.NumberFormat(locale.value || 'en', { notation: 'compact', maximumFractionDigits: 1 }).format(
     value
   )
 }
 
 const formattedSlaCounts = computed(() => ({
   ...slaCounts.value,
-  avg_first_response_time_sec: formatDuration(slaCounts.value.avg_first_response_time_sec, false),
-  avg_next_response_time_sec: formatDuration(slaCounts.value.avg_next_response_time_sec, false),
-  avg_resolution_time_sec: formatDuration(slaCounts.value.avg_resolution_time_sec, false)
+  avg_first_response_time_sec: formatDuration(slaCounts.value.avg_first_response_time_sec, false, locale.value),
+  avg_next_response_time_sec: formatDuration(slaCounts.value.avg_next_response_time_sec, false, locale.value),
+  avg_resolution_time_sec: formatDuration(slaCounts.value.avg_resolution_time_sec, false, locale.value)
 }))
 
-const lastUpdateFormatted = computed(() => lastUpdate.value.toLocaleTimeString())
+const lastUpdateFormatted = computed(() => lastUpdate.value.toLocaleTimeString(locale.value || undefined))
 
 const conversationCountLabels = computed(() => ({
   open: t('globals.terms.open'),

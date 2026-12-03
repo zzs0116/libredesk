@@ -190,7 +190,7 @@
               :key="language.label"
               @select="setCodeBlockLanguage(language.value)"
             >
-              {{ language.label }}
+              {{ language.labelKey ? $t(language.labelKey) : language.label }}
             </DropdownMenuItem>
           </div>
         </DropdownMenuContent>
@@ -399,7 +399,8 @@ const setCodeBlockLanguage = (language) =>
 
 const getCurrentLanguageLabel = () => {
   const language = props.editor?.getAttributes('codeBlock').language
-  return codeBlockLanguages.find((l) => l.value === language)?.label || language
+  const entry = codeBlockLanguages.find((l) => l.value === language)
+  return entry ? (entry.labelKey ? t(entry.labelKey) : entry.label) : language
 }
 
 const getCurrentHeadingText = () => {

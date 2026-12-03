@@ -52,6 +52,8 @@
           v-if="isEmojiPickerVisible && emojiEnabled"
           ref="emojiPickerRef"
           :native="true"
+          :static-texts="emojiPickerLocale.staticTexts"
+          :group-names="emojiPickerLocale.groupNames"
           @select="onSelectEmoji"
           class="origin-bottom-left absolute bottom-12 left-0 z-50"
         />
@@ -61,10 +63,12 @@
 </template>
 
 <script setup>
-import { ref, defineAsyncComponent } from 'vue'
+import { ref, computed, defineAsyncComponent } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { onClickOutside } from '@vueuse/core'
 import { Button } from '@shared-ui/components/ui/button'
 import { Smile, Paperclip } from 'lucide-vue-next'
+import { getEmojiPickerLocale } from '@shared-ui/utils/emojiPickerLocale.js'
 
 const EmojiPicker = defineAsyncComponent(async () => {
   const [mod] = await Promise.all([import('vue3-emoji-picker'), import('vue3-emoji-picker/css')])
@@ -95,6 +99,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['fileUpload', 'emojiSelect'])
+const { locale } = useI18n()
+const emojiPickerLocale = computed(() => getEmojiPickerLocale(locale.value))
 
 const fileInput = ref(null)
 const isEmojiPickerVisible = ref(false)

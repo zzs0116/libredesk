@@ -10,6 +10,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isToday, isYesterday, format } from 'date-fns'
+import { getDateFnsLocale, isChineseLocale } from '@shared-ui/utils/locale.js'
 
 const props = defineProps({
   date: {
@@ -18,12 +19,15 @@ const props = defineProps({
   }
 })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const label = computed(() => {
   const date = new Date(props.date)
   if (isToday(date)) return t('globals.terms.today')
   if (isYesterday(date)) return t('globals.terms.yesterday')
-  return format(date, 'd MMM yyyy')
+  const dfLocale = getDateFnsLocale(locale.value)
+  return format(date, isChineseLocale(locale.value) ? 'yyyy年M月d日' : 'd MMM yyyy', {
+    locale: dfLocale
+  })
 })
 </script>

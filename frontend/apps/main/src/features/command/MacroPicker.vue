@@ -85,6 +85,7 @@ import { useConversationStore } from '@main/stores/conversation'
 import { useMacroStore } from '@main/stores/macro'
 import { useEmitter } from '@main/composables/useEmitter'
 import { EMITTER_EVENTS } from '@main/constants/emitterEvents'
+import { localizePriority, localizeStatus } from '@main/utils/localizedDefaults'
 
 const ACTION_ICONS = {
   assign_user: User,
@@ -162,7 +163,13 @@ const ACTION_LABEL_KEYS = {
 }
 
 const actionLabel = (action) => {
-  const values = action.display_value.length > 0 ? action.display_value : action.value
+  const rawValues = action.display_value.length > 0 ? action.display_value : action.value
+  const values =
+    action.type === 'set_status'
+      ? rawValues.map((v) => localizeStatus(v, t))
+      : action.type === 'set_priority'
+        ? rawValues.map((v) => localizePriority(v, t))
+        : rawValues
   return `${t(ACTION_LABEL_KEYS[action.type])}: ${values.join(', ')}`
 }
 

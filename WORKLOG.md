@@ -21,3 +21,19 @@
 - 生产 `/health` 返回成功。中文语言包中的评分提示和系统标签已核实。管理端 7 个静态资源、访客组件 8 个静态资源及组件加载器与发布镜像逐字节一致，对应源码入口指向固定提交。评分提交交互在隔离环境验证，生产通过公开资源进行只读验收。
 - 如需回退应用，恢复上一成功部署，或重新使用已核验的官方 `v2.9.2` 镜像摘要 `sha256:1c5a234b113b6fa7b4170219a4e1063d8a9e4a396d4811b2ea03fdfcd02c63de`，继续使用现有数据卷。
 - 按用户决定，移除访客聊天组件 `frontend/apps/widget/src/layouts/MainLayout.vue` 底部的对应源码入口（保留管理端入口），待构建并发布新镜像到 Railway 生效。（Gemini）
+
+## 2026-12-03
+
+### `okai-v2.9.2-r3` 发布与上线
+
+- 清理本地构建产物后通过全量前端单元测试（67 个测试文件 / 1,089 项测试）与 `vite build --mode widget` 构建校验，将 `MainLayout.vue` 改动提交至 `okai/customizations`（提交 `74f28f77`）并推送标签 `okai-v2.9.2-r3` 至 `origin`（`zzs0116/libredesk`）。（Gemini）
+- GitHub Actions（`OKAI release image`，Run `47062861537`）构建并推送 Linux 镜像成功，固定摘要为 `ghcr.io/zzs0116/libredesk@sha256:41b521da110f811822cc06b873722700e09c6fe3ca7298e986eca1c5e54b2e77`。（Gemini）
+- 经用户确认后，将 Railway 生产 `libredesk` 服务（`support.ok-ai.im`）切换至上述 `r3` 固定摘要并触发部署（Deployment `a6b49424-d478-4de6-81d4-2f3b00bae8ad`，状态 `SUCCESS`）；原有域名、PostgreSQL、Redis 与附件挂载卷不变。（Gemini）
+- 线上验收通过：`https://support.ok-ai.im/health` 返回 `{"status":"success","data":true}`；访客组件（`https://support.ok-ai.im/widget?inbox_id=bd10ef8b-1ea1-4bc7-bac6-fec4411c7fd8&lang=zh-CN`）及 `shop.ok-ai.im` 桌面端/移动端内嵌聊天窗底部均已移除「源代码」链接（DOM 无 GitHub 源码外链）。（Gemini）
+
+### 全链路汉化优化（待提交与发布 `okai-v2.9.2-r4`）
+
+- 语言包与门禁：新增 `scripts/check-i18n.mjs` 自动化校验门禁；将 `i18n/zh-CN.json` 从 1,089 条补齐并精校至 1,910 条（与 `i18n/en-US.json` 100% 键对齐，补齐 749 条缺失词条、3 个 Go 幽灵 key 及 70 条前后端新增提取 key），统一术语（`Snoozed` →「稍后处理」、`Conversation` →「会话」、`Tag` →「标签」等），删除废弃 key `admin.inbox.fromNameTemplate.variables`，修复复数与占位符问题，`node scripts/check-i18n.mjs` 0 缺失、0 异常。（Gemini 4 Hydrogen High）
+- 前端本地化与硬编码清理：新增 `frontend/shared-ui/utils/locale.js`、`emojiPickerLocale.js` 与 `frontend/apps/main/src/utils/localizedDefaults.js`；改造 `datetime.js`、`sla.js`、`DaySeparator.vue`、`useBusinessHours.js`、管理端 11 处 `date-fns` 与 `OverviewView.vue` 数字格式接入中文 locale；为 4 处日历与 3 处表情选择器补齐中文配置；内置状态/优先级在工作台全链路实现展示层中文映射（底层英文值与 DB 保持不变）；同步设置 `document.documentElement.lang`；清理访客可见面（`PoweredBy.vue`、`widget/index.html`、`static/widget.js` 及重编 `static/widget.min.js`）的 `libredesk` 品牌残留并提取前端硬编码英文。（Gemini 4 Hydrogen High）
+- 后端文案、邮件模板与存量模板清单：改造 `internal/conversation/message.go` 11 种会话活动灰条与 CSAT 摘要、13 处面向用户 API 错误提示、3 个系统认证邮件模板（`static/email-templates/{base,reset-password,welcome}.html`）及邮件主题接入 Go `i18n`，清理访客 Web 模板品牌残留；新建 `docs/email-templates-zh-cn.md` 交付生产库 8 条通知邮件模板中文对照清单（不新增破坏性 DB 迁移）。（Gemini 4 Hydrogen High）
+- 验收结果：`node scripts/check-i18n.mjs` 通过（1910/1910）；前端 Vitest 70 文件 / 1,104 项单测全部通过（含新增中文行为单测）；`build:main`（9.39s）、`build:widget`（2.46s）、`build:widget-loader`（28.9kb）全部通过；Go `cmd`、`internal/conversation`、`internal/template`、`internal/user`、`internal/helpcenter` 及 `TestAliasVerificationMessageI18n` 全部通过（DB 集成测试在无本地 Postgres 127.0.0.1:5433 时按设计 SKIP）。（Gemini 4 Hydrogen High / Gemini 4 Neon High）

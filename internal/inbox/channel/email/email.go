@@ -13,6 +13,7 @@ import (
 	"github.com/abhinavxd/libredesk/internal/inbox"
 	"github.com/abhinavxd/libredesk/internal/inbox/channel/email/oauth"
 	"github.com/abhinavxd/libredesk/internal/inbox/models"
+	"github.com/knadh/go-i18n"
 	"github.com/knadh/smtppool/v2"
 	"github.com/zerodha/logf"
 	xoauth2 "golang.org/x/oauth2"
@@ -52,6 +53,8 @@ type Email struct {
 	aliasVerificationCallback func(context.Context, string, string) error
 	aliasExpiryCallback       func(context.Context, time.Time) error
 	authStatusCallback        AuthStatusCallback
+	i18n                      *i18n.I18n
+	siteName                  func() string
 }
 
 // TokenRefreshCallback is called when OAuth tokens are refreshed.
@@ -74,6 +77,8 @@ type Opts struct {
 	AliasVerificationCallback func(context.Context, string, string) error
 	AliasExpiryCallback       func(context.Context, time.Time) error
 	AuthStatusCallback        AuthStatusCallback
+	I18n                      *i18n.I18n
+	SiteName                  func() string
 }
 
 // New returns a new instance of the email inbox.
@@ -132,6 +137,8 @@ func New(store inbox.MessageStore, userStore inbox.UserStore, opts Opts) (*Email
 		aliasVerificationCallback: opts.AliasVerificationCallback,
 		aliasExpiryCallback:       opts.AliasExpiryCallback,
 		authStatusCallback:        opts.AuthStatusCallback,
+		i18n:                      opts.I18n,
+		siteName:                  opts.SiteName,
 	}
 	return e, nil
 }
@@ -159,15 +166,32 @@ func (e *Email) ReceivesAddress(value string) bool {
 // StartAliasVerification sends a verification message using this inbox's SMTP pool.
 func (e *Email) StartAliasVerification(alias, token string) error {
 	_, domain, _ := strings.Cut(e.PrimaryAddress(), "@")
+	subject, content := e.aliasVerificationMessage()
 	return e.Send(conversationmodels.OutboundMessage{
 		From:                   alias,
 		To:                     []string{cmp.Or(e.ReplyToAddress(), e.PrimaryAddress())},
-		Subject:                "libredesk alias verification",
+		Subject:                subject,
 		ContentType:            conversationmodels.ContentTypeText,
-		Content:                "This message verifies the sending capability of a libredesk email alias.",
+		Content:                content,
 		SourceID:               "alias-verification-" + token + "@" + domain,
 		AliasVerificationToken: token,
 	})
+}
+
+// aliasVerificationMessage builds the localized subject and body for email alias verification.
+func (e *Email) aliasVerificationMessage() (string, string) {
+	brand := "OKAI"
+	if e.siteName != nil {
+		if name := strings.TrimSpace(e.siteName()); name != "" {
+			brand = name
+		}
+	}
+	if e.i18n != nil {
+		return e.i18n.Ts("email.aliasVerification.subject", "brand", brand),
+			e.i18n.Ts("email.aliasVerification.body", "brand", brand)
+	}
+	return fmt.Sprintf("%s alias verification", brand),
+		fmt.Sprintf("This message verifies the sending capability of a %s email alias.", brand)
 }
 
 // Receive starts reading incoming messages for each IMAP client.

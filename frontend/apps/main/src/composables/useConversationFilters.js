@@ -4,6 +4,7 @@ import { useInboxStore } from '@/stores/inbox'
 import { useSlaStore } from '@/stores/sla'
 import { useCustomAttributeStore } from '@/stores/customAttributes'
 import { FIELD_TYPE, FIELD_OPERATORS } from '@/constants/filterConfig'
+import { localizePriority, localizeStatus, withLocalizedLabels } from '@/utils/localizedDefaults'
 import { useI18n } from 'vue-i18n'
 
 export function useConversationFilters () {
@@ -12,6 +13,16 @@ export function useConversationFilters () {
     const slaStore = useSlaStore()
     const customAttributeStore = useCustomAttributeStore()
     const { t } = useI18n()
+
+    const localizedStatusOptions = computed(() =>
+        withLocalizedLabels(cStore.statusOptions, localizeStatus, t)
+    )
+    const localizedStatusOptionsNoSnooze = computed(() =>
+        withLocalizedLabels(cStore.statusOptionsNoSnooze, localizeStatus, t)
+    )
+    const localizedPriorityOptions = computed(() =>
+        withLocalizedLabels(cStore.priorityOptions, localizePriority, t)
+    )
 
     const customAttributeDataTypeToFieldType = {
         'text': FIELD_TYPE.TEXT,
@@ -36,13 +47,13 @@ export function useConversationFilters () {
             label: t('globals.terms.status'),
             type: FIELD_TYPE.SELECT,
             operators: FIELD_OPERATORS.SELECT,
-            options: cStore.statusOptions
+            options: localizedStatusOptions.value
         },
         priority_id: {
             label: t('globals.terms.priority'),
             type: FIELD_TYPE.SELECT,
             operators: FIELD_OPERATORS.SELECT,
-            options: cStore.priorityOptions
+            options: localizedPriorityOptions.value
         },
         assigned_team_id: {
             label: t('actions.assignTeam'),
@@ -182,13 +193,13 @@ export function useConversationFilters () {
             label: t('globals.terms.status'),
             type: FIELD_TYPE.SELECT,
             operators: FIELD_OPERATORS.SELECT,
-            options: cStore.statusOptions
+            options: localizedStatusOptions.value
         },
         priority: {
             label: t('globals.terms.priority'),
             type: FIELD_TYPE.SELECT,
             operators: FIELD_OPERATORS.SELECT,
-            options: cStore.priorityOptions
+            options: localizedPriorityOptions.value
         },
         assigned_team: {
             label: t('actions.assignTeam'),
@@ -215,13 +226,13 @@ export function useConversationFilters () {
             label: t('globals.terms.status'),
             type: FIELD_TYPE.SELECT,
             operators: FIELD_OPERATORS.SELECT,
-            options: cStore.statusOptions
+            options: localizedStatusOptions.value
         },
         priority: {
             label: t('globals.terms.priority'),
             type: FIELD_TYPE.SELECT,
             operators: FIELD_OPERATORS.SELECT,
-            options: cStore.priorityOptions
+            options: localizedPriorityOptions.value
         },
         assigned_team: {
             label: t('actions.assignTeam'),
@@ -270,13 +281,13 @@ export function useConversationFilters () {
             label: t('admin.automation.previousStatus'),
             type: FIELD_TYPE.SELECT,
             operators: FIELD_OPERATORS.SELECT,
-            options: cStore.statusOptions
+            options: localizedStatusOptions.value
         },
         previous_priority: {
             label: t('admin.automation.previousPriority'),
             type: FIELD_TYPE.SELECT,
             operators: FIELD_OPERATORS.SELECT,
-            options: cStore.priorityOptions
+            options: localizedPriorityOptions.value
         },
         previous_assigned_user: {
             label: t('admin.automation.previousAssignedUser'),
@@ -306,12 +317,12 @@ export function useConversationFilters () {
         set_status: {
             label: t('actions.setStatus'),
             type: FIELD_TYPE.SELECT,
-            options: cStore.statusOptionsNoSnooze
+            options: localizedStatusOptionsNoSnooze.value
         },
         set_priority: {
             label: t('actions.setPriority'),
             type: FIELD_TYPE.SELECT,
-            options: cStore.priorityOptions
+            options: localizedPriorityOptions.value
         },
         send_private_note: {
             label: t('actions.addPrivateNote'),
@@ -369,12 +380,12 @@ export function useConversationFilters () {
         set_status: {
             label: t('actions.setStatus'),
             type: FIELD_TYPE.SELECT,
-            options: cStore.statusOptionsNoSnooze
+            options: localizedStatusOptionsNoSnooze.value
         },
         set_priority: {
             label: t('actions.setPriority'),
             type: FIELD_TYPE.SELECT,
-            options: cStore.priorityOptions
+            options: localizedPriorityOptions.value
         },
         add_tags: {
             label: t('actions.addTags'),

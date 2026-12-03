@@ -20,6 +20,7 @@
         <RangeCalendar
           :model-value="dateRange"
           :number-of-months="2"
+          :locale="locale"
           @update:model-value="handleRangePick"
         />
       </PopoverContent>
@@ -43,6 +44,7 @@
       <PopoverContent class="w-auto p-0">
         <Calendar
           :model-value="dateValue"
+          :locale="locale"
           @update:model-value="handlePick"
         />
       </PopoverContent>
@@ -56,13 +58,14 @@ import { Calendar as CalendarIcon } from 'lucide-vue-next'
 import { parseDate } from '@internationalized/date'
 import { format } from 'date-fns'
 import { useI18n } from 'vue-i18n'
+import { getDateFnsLocale, isChineseLocale } from '@shared-ui/utils/locale.js'
 import { cn } from '@shared-ui/lib/utils.js'
 import { Button } from '@shared-ui/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@shared-ui/components/ui/popover'
 import { Calendar } from '@shared-ui/components/ui/calendar'
 import { RangeCalendar } from '@shared-ui/components/ui/range-calendar'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const modelValue = defineModel({ type: String, default: '' })
 
 defineProps({
@@ -86,7 +89,9 @@ const dateValue = computed(() => toCalendarDate(modelValue.value))
 
 const formatDisplay = (v) => {
   try {
-    return format(new Date(v), 'MMM dd, yyyy')
+    return format(new Date(v), isChineseLocale(locale.value) ? 'yyyy年M月d日' : 'MMM dd, yyyy', {
+      locale: getDateFnsLocale(locale.value)
+    })
   } catch {
     return v
   }

@@ -524,6 +524,7 @@ import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import { useUserStore } from '@/stores/user'
 import { useAppSettingsStore } from '@/stores/appSettings'
 import { format, isValid } from 'date-fns'
+import { getDateFnsLocale, isChineseLocale } from '@shared-ui/utils/locale.js'
 import { Check, ChevronRight, ExternalLink, Link2, Plus, Unlink } from 'lucide-vue-next'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@shared-ui/components/ui/tooltip'
 
@@ -669,7 +670,10 @@ const articleUrl = computed(() => {
 })
 const formatDate = (value) => {
   const date = new Date(value)
-  return isValid(date) ? format(date, 'PPpp') : '-'
+  if (!isValid(date)) return '-'
+  return format(date, isChineseLocale(uiLocale.value) ? 'yyyy年M月d日 HH:mm' : 'PPpp', {
+    locale: getDateFnsLocale(uiLocale.value)
+  })
 }
 
 const toFormValues = () => {

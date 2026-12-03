@@ -1001,3 +1001,196 @@ func TestArticleReferenceBatchLookups(t *testing.T) {
 		})
 	}
 }
+
+func TestGetMessageActivityContentI18n(t *testing.T) {
+	enMgr := &Manager{i18n: testutil.NewI18nLocale(t, "en-US")}
+	zhMgr := &Manager{i18n: testutil.NewI18nLocale(t, "zh-CN")}
+
+	tests := []struct {
+		name         string
+		activityType string
+		newValue     string
+		actorName    string
+		wantEN       string
+		wantZH       string
+	}{
+		{
+			name:         "assigned user",
+			activityType: models.ActivityAssignedUserChange,
+			newValue:     "Alice",
+			actorName:    "Bob",
+			wantEN:       "Assigned to Alice by Bob",
+			wantZH:       "Bob 将会话分配给 Alice",
+		},
+		{
+			name:         "assigned team",
+			activityType: models.ActivityAssignedTeamChange,
+			newValue:     "Billing",
+			actorName:    "Bob",
+			wantEN:       "Assigned to Billing team by Bob",
+			wantZH:       "Bob 将会话分配给 Billing 团队",
+		},
+		{
+			name:         "assignee user removed",
+			activityType: models.ActivityAssigneeUserRemoved,
+			newValue:     "Alice",
+			actorName:    "Bob",
+			wantEN:       "Bob removed Alice as assignee",
+			wantZH:       "Bob 移除了负责人 Alice",
+		},
+		{
+			name:         "self assign",
+			activityType: models.ActivitySelfAssign,
+			actorName:    "Alice",
+			wantEN:       "Alice self-assigned this conversation",
+			wantZH:       "Alice 认领了此会话",
+		},
+		{
+			name:         "self unassign",
+			activityType: models.ActivitySelfUnassign,
+			actorName:    "Alice",
+			wantEN:       "Alice unassigned themselves",
+			wantZH:       "Alice 取消了自我分配",
+		},
+		{
+			name:         "priority low",
+			activityType: models.ActivityPriorityChange,
+			newValue:     "Low",
+			actorName:    "Alice",
+			wantEN:       "Alice set priority to Low",
+			wantZH:       "Alice 将优先级设为 低",
+		},
+		{
+			name:         "priority medium",
+			activityType: models.ActivityPriorityChange,
+			newValue:     "Medium",
+			actorName:    "Alice",
+			wantEN:       "Alice set priority to Medium",
+			wantZH:       "Alice 将优先级设为 中",
+		},
+		{
+			name:         "priority high",
+			activityType: models.ActivityPriorityChange,
+			newValue:     "High",
+			actorName:    "Alice",
+			wantEN:       "Alice set priority to High",
+			wantZH:       "Alice 将优先级设为 高",
+		},
+		{
+			name:         "priority custom",
+			activityType: models.ActivityPriorityChange,
+			newValue:     "Urgent",
+			actorName:    "Alice",
+			wantEN:       "Alice set priority to Urgent",
+			wantZH:       "Alice 将优先级设为 Urgent",
+		},
+		{
+			name:         "status open",
+			activityType: models.ActivityStatusChange,
+			newValue:     "Open",
+			actorName:    "Alice",
+			wantEN:       "Alice marked the conversation as Open",
+			wantZH:       "Alice 将会话状态设为 打开",
+		},
+		{
+			name:         "status snoozed",
+			activityType: models.ActivityStatusChange,
+			newValue:     "Snoozed",
+			actorName:    "Alice",
+			wantEN:       "Alice marked the conversation as Snoozed",
+			wantZH:       "Alice 将会话状态设为 稍后处理",
+		},
+		{
+			name:         "status resolved",
+			activityType: models.ActivityStatusChange,
+			newValue:     "Resolved",
+			actorName:    "Alice",
+			wantEN:       "Alice marked the conversation as Resolved",
+			wantZH:       "Alice 将会话状态设为 已解决",
+		},
+		{
+			name:         "status closed",
+			activityType: models.ActivityStatusChange,
+			newValue:     "Closed",
+			actorName:    "Alice",
+			wantEN:       "Alice marked the conversation as Closed",
+			wantZH:       "Alice 将会话状态设为 已关闭",
+		},
+		{
+			name:         "status custom",
+			activityType: models.ActivityStatusChange,
+			newValue:     "Pending Customer",
+			actorName:    "Alice",
+			wantEN:       "Alice marked the conversation as Pending Customer",
+			wantZH:       "Alice 将会话状态设为 Pending Customer",
+		},
+		{
+			name:         "tag added",
+			activityType: models.ActivityTagAdded,
+			newValue:     "vip",
+			actorName:    "Alice",
+			wantEN:       "Alice added tag vip",
+			wantZH:       "Alice 添加了标签 vip",
+		},
+		{
+			name:         "tag removed",
+			activityType: models.ActivityTagRemoved,
+			newValue:     "vip",
+			actorName:    "Alice",
+			wantEN:       "Alice removed tag vip",
+			wantZH:       "Alice 移除了标签 vip",
+		},
+		{
+			name:         "sla set",
+			activityType: models.ActivitySLASet,
+			newValue:     "Gold SLA",
+			actorName:    "Alice",
+			wantEN:       "Alice set Gold SLA SLA policy",
+			wantZH:       "Alice 设置了 SLA 策略 Gold SLA",
+		},
+		{
+			name:         "participant added",
+			activityType: models.ActivityParticipantAdded,
+			newValue:     "Charlie",
+			wantEN:       "Charlie joined the conversation",
+			wantZH:       "Charlie 加入了会话",
+		},
+		{
+			name:         "csat not sent",
+			activityType: models.ActivityCSATNotSent,
+			wantEN:       "CSAT survey was not sent. The WhatsApp reply window is closed.",
+			wantZH:       "未发送满意度评价。WhatsApp 回复窗口已关闭。",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			gotEN, err := enMgr.getMessageActivityContent(tc.activityType, tc.newValue, tc.actorName)
+			if err != nil {
+				t.Fatalf("en-US error: %v", err)
+			}
+			if gotEN != tc.wantEN {
+				t.Errorf("en-US got %q, want %q", gotEN, tc.wantEN)
+			}
+
+			gotZH, err := zhMgr.getMessageActivityContent(tc.activityType, tc.newValue, tc.actorName)
+			if err != nil {
+				t.Fatalf("zh-CN error: %v", err)
+			}
+			if gotZH != tc.wantZH {
+				t.Errorf("zh-CN got %q, want %q", gotZH, tc.wantZH)
+			}
+		})
+	}
+
+	if _, err := enMgr.getMessageActivityContent("unknown_type", "", ""); err == nil {
+		t.Fatal("expected error for unknown activity type")
+	}
+
+	if got := enMgr.i18n.T("conversation.csatSummary"); got != "Please rate your experience with us" {
+		t.Errorf("en-US csatSummary = %q", got)
+	}
+	if got := zhMgr.i18n.T("conversation.csatSummary"); got != "请对我们的服务进行满意度评价" {
+		t.Errorf("zh-CN csatSummary = %q", got)
+	}
+}

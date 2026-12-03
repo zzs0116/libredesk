@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { TrashIcon } from '@radix-icons/vue'
 import { beautifyObjectName } from './utils'
 import AutoFormLabel from './AutoFormLabel.vue'
@@ -21,6 +22,7 @@ defineProps({
   disabled: { type: Boolean, required: false }
 })
 
+const { t } = useI18n()
 const inputFile = ref()
 async function parseFileAsString(file) {
   return new Promise((resolve, reject) => {
@@ -69,7 +71,7 @@ async function parseFileAsString(file) {
               :size="'icon'"
               :variant="'ghost'"
               class="h-[26px] w-[26px]"
-              aria-label="Remove file"
+              :aria-label="t('globals.messages.removeFile')"
               type="button"
               @click="
                 () => {

@@ -209,11 +209,15 @@ import { handleHTTPError } from '@shared-ui/utils/http.js'
 import { useEmitter } from '@/composables/useEmitter.js'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import { format, isValid } from 'date-fns'
+import { getDateFnsLocale, isChineseLocale } from '@shared-ui/utils/locale.js'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const formatDate = (value) => {
   const date = new Date(value)
-  return isValid(date) ? format(date, 'PPpp') : '-'
+  if (!isValid(date)) return '-'
+  return format(date, isChineseLocale(locale.value) ? 'yyyy年M月d日 HH:mm' : 'PPpp', {
+    locale: getDateFnsLocale(locale.value)
+  })
 }
 
 const props = defineProps({
