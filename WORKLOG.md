@@ -35,7 +35,15 @@
 
 ### 宿主主题实时联动（`setTheme`）
 
-- 在 `static/widget.js`、`frontend/apps/widget/src/store/widget.js`、`main.js`、`App.vue` 仿照 `setLanguage` 增加 `theme` 初始配置参数与 `setTheme('light' | 'dark' | 'system')` 接口：宿主站点切换主题时实时更新启动器徽标/底色并通过 `SET_THEME` 消息同步切换 iframe 聊天窗深浅色（保留默认跟随收件箱配置行为）。补充 `widget.test.js` 主题联动单测，待构建 `okai-v2.10.0-r2` 镜像并上线 Railway。（Gemini）
+- 在 `static/widget.js`、`frontend/apps/widget/src/store/widget.js`、`main.js`、`App.vue` 仿照 `setLanguage` 增加 `theme` 初始配置参数与 `setTheme('light' | 'dark' | 'system')` 接口：宿主站点切换主题时实时更新启动器徽标/底色并通过 `SET_THEME` 消息同步切换 iframe 聊天窗深浅色（保留默认跟随收件箱配置行为）。补充 `widget.test.js` 主题联动单测，75 个测试文件 / 1,145 项测试通过。（Gemini）
+- 提交 `c562f6ce` 并推送标签 `okai-v2.10.0-r2` 至 `origin`（`zzs0116/libredesk`），GitHub Actions（Run `47163299081`）构建成功，固定摘要为 `ghcr.io/zzs0116/libredesk@sha256:bd3ddab3363165c7a2fc8d05f635543a573d82ad89166dbac0e4340b2a696fa9`。（Gemini）
+- 经用户确认后将 Railway 生产 `libredesk` 服务（`support.ok-ai.im`）切换至上述固定摘要（Deployment `f2653d36-fc0b-42b0-809d-21ff56bf2dd9`，状态 `SUCCESS`）；生产 `/health` 与 `/widget.js`（含 `SET_THEME`）核验通过。（Gemini）
+
+### 主动消息与未读回复浮窗反色高对比适配
+
+- 在 `static/widget.js` 新增原生深浅色反色色板（`PREVIEW_THEMES`）与 `isDarkTheme()` / `previewTheme()` / `applyPreviewTheme()`：浅色页面下主动消息弹窗与客服未读回复浮窗统一呈现深色卡片（`#131413` 黑底浅字 + 细边框），深色页面下呈现浅色卡片（`#fdfdfd` 白底黑字 + 细边框），与启动器保持一致的反差视觉；外侧「全部关闭」按钮独立按页面底色使用 `--page-muted` 保证可读性；宿主调用 `setTheme()` 或系统深浅色切换时原位更新浮窗样式而不重建 Shadow DOM、不重复触发弹跳入场动画。（Gemini）
+- 同步调整管理后台实时预览组件 `frontend/apps/main/src/features/admin/inbox/LivechatWidgetPreview.vue` 的主动消息预览卡片为反色样式（`:class="isDark ? 'light' : 'dark'"`）。（Gemini）
+- 在 `frontend/apps/widget/src/widget.test.js` 补充主动消息弹窗与未读回复浮窗反色渲染、原位切换及签名去重单测，重编 `static/widget.min.js`，全量前端测试 75 文件 / 1,146 项通过，`vite build --mode main` 与 `vite build --mode widget` 均构建通过（待提交、打标签发布并切换 Railway 生产镜像）。（Gemini）
 
 ### `okai-v2.9.2-r4` 全链路汉化发布与上线
 

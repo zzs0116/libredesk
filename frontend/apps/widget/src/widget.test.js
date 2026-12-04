@@ -259,5 +259,88 @@ describe('host theme synchronization', () => {
     themed.setTheme('invalid')
     expect(themed.theme).toBe('')
     expect(themed.postToIframe).toHaveBeenCalledWith({ type: 'SET_THEME', theme: '' })
+
+    themed.destroy()
+  })
+
+  test('inverts proactive and reply preview bubbles against page theme and updates in place', () => {
+    const themed = new window.Libredesk({ baseURL: window.location.origin, inboxID: 'test', theme: 'light' })
+    vi.spyOn(themed, 'postToIframe').mockImplementation(() => {})
+    themed.widgetSettings = settings
+    themed.createElements()
+    themed.widgetLoaded = true
+    themed.previewData = {
+      identity: 'visitor',
+      previews: [],
+      theme: { background: 'rgb(253, 253, 253)', foreground: 'rgb(3, 3, 3)' },
+      labels: { open: '打开', dismiss: '关闭', dismissAll: '全部关闭' }
+    }
+    themed.campaignData = {
+      id: 'welcome-message',
+      snapshot: { sender: 'OKAI 客服', message: '需要帮忙挑选套餐吗？' }
+    }
+
+    // 浅色页面：主动消息弹窗使用深色反色卡片
+    themed.renderPreviews()
+    const initialHost = themed.previewHost
+    const card = initialHost.shadowRoot.querySelector('.card')
+    const close = initialHost.shadowRoot.querySelector('.close')
+    expect(card.style.background).toBe('rgb(19, 20, 19)')
+    expect(card.style.color).toBe('rgb(236, 238, 237)')
+    expect(card.style.border).toBe('1px solid rgb(40, 42, 41)')
+    expect(close.style.background).toBe('rgb(19, 20, 19)')
+    expect(initialHost.style.getPropertyValue('--muted')).toBe('hsl(120 1% 74%)')
+    expect(initialHost.style.getPropertyValue('--page-muted')).toBe('hsl(0 0% 27%)')
+
+    // 切到深色页面：原位切换为浅色反色卡片，不重建 Shadow DOM
+    themed.setTheme('dark')
+    expect(themed.previewHost).toBe(initialHost)
+    expect(card.style.background).toBe('rgb(253, 253, 253)')
+    expect(card.style.color).toBe('rgb(3, 3, 3)')
+    expect(card.style.border).toBe('1px solid rgb(232, 232, 232)')
+    expect(close.style.background).toBe('rgb(253, 253, 253)')
+    expect(initialHost.style.getPropertyValue('--muted')).toBe('hsl(0 0% 27%)')
+    expect(initialHost.style.getPropertyValue('--page-muted')).toBe('hsl(120 1% 74%)')
+
+    // 随后 iframe 同步回传 REPLY_PREVIEWS 时签名一致，不触发重绘闪烁
+    themed.handleMessage({
+      source: themed.iframe.contentWindow,
+      origin: window.location.origin,
+      data: {
+        type: 'REPLY_PREVIEWS',
+        ...themed.previewData,
+        theme: { background: 'rgb(19, 20, 19)', foreground: 'rgb(236, 238, 237)' }
+      }
+    })
+    expect(themed.previewHost).toBe(initialHost)
+
+    // 客服未读回复浮窗气泡同步反色（深色页面下为浅色卡片，外侧「全部关闭」用浅灰适配深色页）
+    themed.campaignData = null
+    themed.unreadCount = 2
+    themed.handleMessage({
+      source: themed.iframe.contentWindow,
+      origin: window.location.origin,
+      data: {
+        type: 'REPLY_PREVIEWS',
+        ...themed.previewData,
+        previews: [
+          { key: 'reply-1', conversation: 'conv-1', name: '客服 A', text: '您好，订单已处理' },
+          { key: 'reply-2', conversation: 'conv-1', name: '客服 A', text: '请问还有其他问题吗？' }
+        ]
+      }
+    })
+    const replyCards = themed.previewHost.shadowRoot.querySelectorAll('.card')
+    expect(replyCards).toHaveLength(2)
+    expect(replyCards[0].style.background).toBe('rgb(253, 253, 253)')
+    expect(themed.previewHost.shadowRoot.querySelector('.all').textContent).toBe('全部关闭')
+
+    // 切回浅色页面：未读回复气泡原位切回深色反色卡片
+    const replyHost = themed.previewHost
+    themed.setTheme('light')
+    expect(themed.previewHost).toBe(replyHost)
+    expect(replyCards[0].style.background).toBe('rgb(19, 20, 19)')
+    expect(replyHost.style.getPropertyValue('--page-muted')).toBe('hsl(0 0% 27%)')
+
+    themed.destroy()
   })
 })

@@ -444,11 +444,11 @@
       </div>
     </transition>
 
-    <!-- Proactive message, mirrors the card widget.js renders above the launcher. -->
+    <!-- 主动消息预览卡片：与 widget.js 一致采用反色高对比样式 -->
     <div v-if="campaign && !open" class="absolute" :style="campaignStyle">
       <div
         class="flex items-start border border-border rounded-xl bg-background text-foreground overflow-hidden shadow-lg"
-        :class="isDark ? 'dark' : 'light'"
+        :class="isDark ? 'light' : 'dark'"
       >
         <div class="flex items-start gap-2.5 flex-1 min-w-0 p-3 text-left">
           <img

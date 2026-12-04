@@ -10,6 +10,21 @@
     }
     window.__libredeskWidgetLoaded = true;
     const DEFAULT_LAUNCHER_LOGO_PATH = '/static/public/launcher-logo.png';
+    // 浮窗气泡使用与页面主题相反的高对比色板（数值对齐 main.scss 的 .light / .dark 变量）
+    const PREVIEW_THEMES = {
+        light: {
+            background: 'hsl(0 0% 99.2%)',
+            foreground: 'hsl(0 0% 1%)',
+            muted: 'hsl(0 0% 27%)',
+            border: 'hsl(0 0% 91%)'
+        },
+        dark: {
+            background: 'hsl(120 2.6% 7.6%)',
+            foreground: 'hsl(150 6% 93%)',
+            muted: 'hsl(120 1% 74%)',
+            border: 'hsl(150 2% 16%)'
+        }
+    };
 
     class Libredesk {
         constructor(config = {}) {
@@ -53,6 +68,7 @@
             this.unreadCount = 0;
             this.previewData = null;
             this.previewHost = null;
+            this.previewRenderKey = null;
             this.campaignData = null;
             this.campaignActiveSeconds = 0;
             this.campaignURL = location.href;
@@ -399,10 +415,46 @@
             return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         }
 
-        branding () {
+        isDarkTheme () {
             const theme = this.effectiveTheme();
-            const isDark = theme === 'dark' || (theme === 'system' && this.prefersDark());
-            return this.widgetSettings?.branding?.[isDark ? 'dark' : 'light'] || {};
+            return theme === 'dark' || (theme === 'system' && this.prefersDark());
+        }
+
+        branding () {
+            return this.widgetSettings?.branding?.[this.isDarkTheme() ? 'dark' : 'light'] || {};
+        }
+
+        previewTheme () {
+            // 浅色页面配深色气泡、深色页面配浅色气泡，与启动器保持一致的反差层次
+            const isDark = this.isDarkTheme();
+            const surface = isDark ? PREVIEW_THEMES.light : PREVIEW_THEMES.dark;
+            const page = isDark ? PREVIEW_THEMES.dark : PREVIEW_THEMES.light;
+            return {
+                background: surface.background,
+                foreground: surface.foreground,
+                muted: surface.muted,
+                border: surface.border,
+                pageMuted: page.muted
+            };
+        }
+
+        applyPreviewTheme () {
+            if (!this.previewHost?.shadowRoot) return;
+            const theme = this.previewTheme();
+            this.previewHost.style.setProperty('--muted', theme.muted);
+            this.previewHost.style.setProperty('--page-muted', theme.pageMuted);
+            for (const card of this.previewHost.shadowRoot.querySelectorAll('.card')) {
+                card.style.background = theme.background;
+                card.style.color = theme.foreground;
+                card.style.border = `1px solid ${theme.border}`;
+            }
+            for (const close of this.previewHost.shadowRoot.querySelectorAll('.close')) {
+                close.style.background = theme.background;
+                close.style.border = `1px solid ${theme.border}`;
+            }
+            if (this.previewRenderKey) {
+                this.previewSignature = JSON.stringify([this.previewRenderKey, theme]);
+            }
         }
 
         launcherColor () {
@@ -411,6 +463,7 @@
         }
 
         applyLauncherTheme () {
+            this.applyPreviewTheme();
             if (!this.toggleButton) return;
             const branding = this.branding();
             this.toggleButton.style.backgroundColor = this.launcherColor();
@@ -820,6 +873,7 @@
             this.dismissedPreviews = [];
             this.previewHost?.remove();
             this.previewHost = null;
+            this.previewRenderKey = null;
             this.previewSignature = '';
         }
 
@@ -852,6 +906,7 @@
             if (!data || !this.widgetLoaded || this.isChatVisible || this.hideLauncher) {
                 this.previewHost?.remove();
                 this.previewHost = null;
+                this.previewRenderKey = null;
                 this.previewSignature = '';
                 return;
             }
@@ -859,8 +914,11 @@
             let dismissed = this.dismissedPreviews || [];
             try { dismissed = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch {}
             const previews = data.previews.filter(item => !dismissed.includes(item.key)).slice(0, 3);
-            const signature = JSON.stringify([previews, data.theme, data.labels]);
+            const theme = this.previewTheme();
+            const renderKey = [previews, data.labels];
+            const signature = JSON.stringify([renderKey, theme]);
             if (signature === this.previewSignature) return;
+            this.previewRenderKey = renderKey;
             this.previewSignature = signature;
             this.previewHost?.remove();
             this.previewHost = null;
@@ -870,10 +928,11 @@
             const spacing = this.widgetSettings.launcher.spacing;
             Object.assign(host.style, { position: 'fixed', zIndex: '9998', bottom: `${spacing.bottom + this.launcherSize() + 12}px`, [side]: `${spacing.side}px`, width: `min(340px, calc(100vw - ${spacing.side * 2}px))` });
             host.style.setProperty('--align', side === 'left' ? 'flex-start' : 'flex-end');
-            host.style.setProperty('--muted', data.theme.muted || data.theme.foreground);
+            host.style.setProperty('--muted', theme.muted);
+            host.style.setProperty('--page-muted', theme.pageMuted);
             const root = host.attachShadow({ mode: 'open' });
             const style = document.createElement('style');
-            style.textContent = ':host{font:14px/1.45 system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}button{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;padding:0}button:focus-visible{outline:2px solid;outline-offset:2px}.stack{display:flex;flex-direction:column;gap:10px;align-items:var(--align)}.card{position:relative;display:flex;max-width:100%;border-radius:18px;box-shadow:0 1px 3px rgba(9,14,21,.12),0 8px 28px rgba(9,14,21,.16);animation:rise .22s ease-out}.open{display:flex;gap:10px;align-items:flex-start;min-width:0;padding:12px 14px;text-align:left;border-radius:inherit}.body{display:flex;flex-direction:column;min-width:0;gap:2px}.name{font-size:12px;line-height:1.3;color:var(--muted)}.text{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line}.avatar{flex:none;width:32px;height:32px;border-radius:50%;object-fit:cover}.image{margin-top:6px;max-width:160px;max-height:96px;border-radius:10px;object-fit:cover}.close{position:absolute;top:-8px;inset-inline-end:-8px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;color:var(--muted);box-shadow:0 1px 3px rgba(9,14,21,.18);opacity:0;transition:opacity .15s}.card:hover .close,.card:focus-within .close{opacity:1}@media(hover:none){.close{opacity:1}}.all{font-size:12px;color:var(--muted);padding:4px 6px;border-radius:6px}.all:hover{text-decoration:underline}@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.card{animation:none}}';
+            style.textContent = ':host{font:14px/1.45 system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}button{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;padding:0}button:focus-visible{outline:2px solid;outline-offset:2px}.stack{display:flex;flex-direction:column;gap:10px;align-items:var(--align)}.card{position:relative;display:flex;box-sizing:border-box;max-width:100%;border-radius:18px;box-shadow:0 1px 3px rgba(9,14,21,.12),0 8px 28px rgba(9,14,21,.16);animation:rise .22s ease-out}.open{display:flex;gap:10px;align-items:flex-start;min-width:0;padding:12px 14px;text-align:left;border-radius:inherit}.body{display:flex;flex-direction:column;min-width:0;gap:2px}.name{font-size:12px;line-height:1.3;color:var(--muted)}.text{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line}.avatar{flex:none;width:32px;height:32px;border-radius:50%;object-fit:cover}.image{margin-top:6px;max-width:160px;max-height:96px;border-radius:10px;object-fit:cover}.close{position:absolute;top:-8px;inset-inline-end:-8px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;color:var(--muted);box-shadow:0 1px 3px rgba(9,14,21,.18);opacity:0;transition:opacity .15s}.card:hover .close,.card:focus-within .close{opacity:1}@media(hover:none){.close{opacity:1}}.all{font-size:12px;color:var(--page-muted);padding:4px 6px;border-radius:6px}.all:hover{text-decoration:underline}@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.card{animation:none}}';
             root.append(style);
             const stack = document.createElement('div');
             stack.className = 'stack';
@@ -896,7 +955,7 @@
             for (const item of previews) {
                 const card = document.createElement('div');
                 card.className = 'card';
-                Object.assign(card.style, { background: data.theme.background, color: data.theme.foreground });
+                Object.assign(card.style, { background: theme.background, color: theme.foreground, border: `1px solid ${theme.border}` });
                 const open = document.createElement('button');
                 open.type = 'button';
                 open.className = 'open';
@@ -924,7 +983,7 @@
                 close.className = 'close';
                 close.textContent = '×';
                 close.setAttribute('aria-label', data.labels.dismiss);
-                Object.assign(close.style, { background: data.theme.background, border: `1px solid ${data.theme.border}` });
+                Object.assign(close.style, { background: theme.background, border: `1px solid ${theme.border}` });
                 close.addEventListener('click', () => { this.dismissPreview(item.key); this.toggleButton.focus(); });
                 card.append(open, close);
                 stack.append(card);
@@ -996,6 +1055,8 @@
             this.theme = this.normalizeTheme(theme);
             if (this.widgetSettings) {
                 this.applyLauncherTheme();
+            } else {
+                this.applyPreviewTheme();
             }
             if (this.widgetLoaded) {
                 this.iframeTheme = this.theme;
